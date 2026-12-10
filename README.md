@@ -29,9 +29,11 @@ This is one day of data and the limits are wide, so it shows that the test is fe
 A "reach" bet pays $1 if Bitcoin touches a level $B$ at any time. For $B$ above today's price, [Brown, Hobson and Rogers (2001)](https://doi.org/10.1111/1467-9965.00116) show that option prices alone bound what it can be worth:
 
 ```math
-P(S_T \ge B) + \max\left(0,\ \max_{y<B} \frac{C(B)-P(y)}{B-y}\right)
-\;\le\;\text{fair price}\ \le\
-\min_{K<B} \frac{C(K)}{B-K}
+\text{Upper limit} = \min_{K \lt B} \frac{C(K)}{B-K}
+```
+
+```math
+\text{Lower limit} = P(S_T \ge B) + \max\left(0, \max_{y \lt B} \frac{C(B)-P(y)}{B-y}\right)
 ```
 
 where $C(K)$ and $P(y)$ are call and put prices, and $P(S_T \ge B)$ is the risk-neutral probability of ending above $B$. A price outside these limits is mispriced (before costs) in any model where prices move continuously. A price inside may only reflect a disagreement about models.
