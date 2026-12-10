@@ -34,7 +34,7 @@ P(S_T \ge B) + \max\left(0,\ \max_{y<B} \frac{C(B)-P(y)}{B-y}\right)
 \min_{K<B} \frac{C(K)}{B-K}
 ```
 
-where $C(K)$ and $P(y)$ are call and put prices, and $P(S_T \ge B)$ is the risk-neutral probability of ending above $B$. A price outside these limits is mispriced whichever model is true, before costs. A price inside may only reflect a disagreement about models.
+where $C(K)$ and $P(y)$ are call and put prices, and $P(S_T \ge B)$ is the risk-neutral probability of ending above $B$. A price outside these limits is mispriced (before costs) in any model where prices move continuously. A price inside may only reflect a disagreement about models.
 
 ```mermaid
 flowchart LR
