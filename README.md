@@ -52,7 +52,7 @@ flowchart LR
 
 - [x] **1. Data:** 2.2 million prediction-market trade records and 419,000 option trades, March 2026
 - [x] **2. Contracts:** 3,868 bets parsed; all 3,802 that could be tested match their recorded winner
-- [ ] **3. Pricing:** digitals, touch prices and bounds
+- [x] **3. Pricing:** digitals, touch prices and bounds, with the hedges tested on random price paths
 - [ ] **4. Surface:** arbitrage-checked SVI volatility fits
 - [ ] **5. Decomposition:** real mispricing versus model error
 - [ ] **6. Realistic models:** Heston, Bates and local volatility
@@ -77,9 +77,9 @@ Downloads can be stopped and restarted. Only the Bitcoin rows are kept.
 
 | Path | Contents |
 |---|---|
-| `src/` | Data download, quality checks and contract parsing |
+| `src/` | Data download, quality checks and contract parsing, pricing |
 | `tests/` | Automatic tests |
-| `pilot/` | One-day feasibility pilot and its pricing tests |
+| `pilot/` | One-day feasibility pilot |
 | `docs/` | Figures |
 
 ## Data and credits
