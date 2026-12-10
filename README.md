@@ -53,7 +53,7 @@ flowchart LR
 - [x] **1. Data:** 2.2 million prediction-market trade records and 419,000 option trades, March 2026
 - [x] **2. Contracts:** 3,868 bets parsed; all 3,802 that could be tested match their recorded winner
 - [x] **3. Pricing:** digitals, touch prices and bounds, with the hedges tested on random price paths
-- [ ] **4. Surface:** arbitrage-checked SVI volatility fits
+- [x] **4. Volatility surface:** SVI curves for all 748 hours; median out-of-sample error 0.68 volatility points, against 3.03 for a flat volatility
 - [ ] **5. Decomposition:** real mispricing versus model error
 - [ ] **6. Realistic models:** Heston, Bates and local volatility
 - [ ] **7. Statistics:** block bootstrap and a holdout month
@@ -69,6 +69,8 @@ python src/download_data.py deribit
 python src/check_data.py                  # data quality report
 python src/contracts.py                   # turn bet names into contracts
 python src/validate_contracts.py          # check them against real prices
+python src/surface.py                     # fit the volatility surface (about 8 minutes)
+python src/check_surface.py               # check it on unseen trades
 ```
 
 Downloads can be stopped and restarted. Only the Bitcoin rows are kept.
