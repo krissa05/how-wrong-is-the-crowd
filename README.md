@@ -50,8 +50,8 @@ flowchart LR
 
 ## Progress
 
-- [ ] **1. Data:** one month of trades from both markets
-- [ ] **2. Contracts:** turn bet names into type, level, start and end
+- [x] **1. Data:** 2.2 million prediction-market trade records and 419,000 option trades, March 2026
+- [x] **2. Contracts:** 3,868 bets parsed; all 3,802 that could be tested match their recorded winner
 - [ ] **3. Pricing:** digitals, touch prices and bounds
 - [ ] **4. Surface:** arbitrage-checked SVI volatility fits
 - [ ] **5. Decomposition:** real mispricing versus model error
@@ -67,6 +67,8 @@ pytest                                    # tests
 python src/download_data.py polymarket    # about 4.4 GB, one file at a time
 python src/download_data.py deribit
 python src/check_data.py                  # data quality report
+python src/contracts.py                   # turn bet names into contracts
+python src/validate_contracts.py          # check them against real prices
 ```
 
 Downloads can be stopped and restarted. Only the Bitcoin rows are kept.
@@ -75,7 +77,8 @@ Downloads can be stopped and restarted. Only the Bitcoin rows are kept.
 
 | Path | Contents |
 |---|---|
-| `src/` | Data download and quality checks |
+| `src/` | Data download, quality checks and contract parsing |
+| `tests/` | Automatic tests |
 | `pilot/` | One-day feasibility pilot and its pricing tests |
 | `docs/` | Figures |
 
@@ -83,6 +86,7 @@ Downloads can be stopped and restarted. Only the Bitcoin rows are kept.
 
 - Polymarket trades: Qin and Yang (2026), [Polymarket-v1](https://huggingface.co/datasets/TimeSeventeen/Polymarket-v1), CC-BY 4.0.
 - Option trades: Deribit public history API.
+- Bitcoin prices: Binance public market data.
 - Closest prior work: [Portnaya (2026)](https://arxiv.org/abs/2606.19517) and [Fabi, Marfè, Ruffo and Schönleber (2026)](https://fc26.ifca.ai/defi/papers/market-efficiency-prediction-markets.pdf).
 
 Research only. Nothing here is trading advice, and no bets were placed.

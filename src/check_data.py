@@ -46,9 +46,11 @@ op = load("deribit", days(DAY0 - dt.timedelta(1), DAY1), "ms", "timestamp")
 print("\nPolymarket")
 check(pm.p_event.between(0, 1).all(), "prices are between 0 and 1")
 check((pm.usdc_amount >= 0).all(), "no negative trade sizes")
-core = pm[["market_slug", "block_timestamp", "taker", "p_event", "close_at"]]
+TARGET = r"^(?:will-bitcoin-(?:reach|dip-to)|bitcoin-above)-\d"
+ours = pm[pm.market_slug.str.contains(TARGET)]            # the bets we study; side bets may be messier
+core = ours[["market_slug", "block_timestamp", "taker", "p_event", "close_at"]]
 check(core.isna().sum().sum() == 0, "no missing values in the essential columns")
-axis = pm.groupby("condition_id")[["outcome_seq", "outcome_label"]].apply(
+axis = ours.groupby("condition_id")[["outcome_seq", "outcome_label"]].apply(
     lambda g: g.drop_duplicates().set_index("outcome_seq").outcome_label.get(1, "Yes"))
 check((axis == "Yes").all(), "p_event always refers to the 'Yes' side")
 conflict = pm.groupby("condition_id").winning_outcome_label.nunique().max()
