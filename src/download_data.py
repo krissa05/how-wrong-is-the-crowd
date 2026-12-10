@@ -7,6 +7,7 @@ Safe to stop and restart: finished days are skipped.
 """
 import datetime as dt
 import hashlib
+import http.client
 import json
 import os
 import sys
@@ -40,6 +41,18 @@ def get(url, body=None, tries=5):
             time.sleep(2 ** i)
 
 
+def get_json(url, body=None, tries=5):
+    """Like get, but also retries when the connection drops while reading the reply."""
+    for i in range(tries):
+        try:
+            with get(url, body) as r:
+                return json.load(r)
+        except (TimeoutError, ConnectionError, http.client.HTTPException, json.JSONDecodeError):
+            if i == tries - 1:
+                raise
+            time.sleep(2 ** i)
+
+
 def save(df, path):
     """Write to a temporary name first, so a crash never leaves a half-written file."""
     tmp = path.with_suffix(".tmp")
@@ -61,7 +74,7 @@ def bitcoin_rows(raw):
 def polymarket(days):
     POLY.mkdir(parents=True, exist_ok=True)
     paths = [f"daily_aligned/{d:%Y_%m_%d}.parquet" for d in days]
-    info = json.load(get(f"https://huggingface.co/api/{HF}/paths-info/{REV}", json.dumps({"paths": paths}).encode()))
+    info = get_json(f"https://huggingface.co/api/{HF}/paths-info/{REV}", json.dumps({"paths": paths}).encode())
     sha = {x["path"]: x["lfs"]["oid"] for x in info}
     for d, p in zip(days, paths):
         out, raw = POLY / f"{d}.parquet", POLY / f"{d}.raw.tmp"
@@ -77,7 +90,7 @@ def polymarket(days):
                 if h.hexdigest() == sha[p]:
                     break
                 print(f"{d}  bad checksum, retrying", flush=True)
-            except (OSError, urllib.error.URLError) as e:
+            except (OSError, http.client.HTTPException) as e:
                 print(f"{d}  {type(e).__name__}, retrying", flush=True)
                 time.sleep(5 * (attempt + 1))
         else:
@@ -100,7 +113,7 @@ def deribit(days):
         while True:
             u = ("https://history.deribit.com/api/v2/public/get_last_trades_by_currency_and_time?currency=BTC"
                  f"&kind=option&start_timestamp={start}&end_timestamp={end}&count=1000&sorting=asc")
-            r = json.load(get(u))["result"]
+            r = get_json(u)["result"]
             new = [t for t in r["trades"] if t["trade_id"] not in seen]
             seen.update((t["trade_id"], t) for t in new)
             if not r["has_more"]:
