@@ -8,21 +8,22 @@ Prediction markets let people bet on questions like *"Will Bitcoin reach $80,000
 
 **So is the crowd wrong, or is the formula wrong?** This project measures how much of the gap survives when no pricing model is assumed.
 
-![Polymarket prices compared with model-free limits](docs/pilot.png)
+![How much of the reported mispricing is provably real](docs/headline.png)
 
-*Feasibility pilot: one snapshot, 16 March 2026, 14:00 UTC. Grey bars are the prices allowed by no-arbitrage alone.*
+## First result: March 2026
 
-## What the pilot suggests
-
-Across five snapshots of that day (65 overlapping observations, 17 bets):
+27,055 bet-hours across 553 Bitcoin "reach" and "dip" bets. Each hour uses only data available at that hour.
 
 | | |
 |---|---|
-| More than 2 points from the simple touch formula | 49 of 65 |
-| Outside the model-free limits | **0 of 65** |
-| Median width of the limits | 30 points |
+| Average gap from the simple formula (what earlier studies call mispricing) | **2.8 points** |
+| Share of bet-hours outside the model-free limits | 9.6% |
+| ... by more than trading costs, option costs and the cost of locked-up cash | **0.1%** |
+| Average gap that is certainly real | **0.002 points** |
 
-This is one day of data and the limits are wide, so it shows that the test is feasible. It is not a conclusion.
+**So far, almost all of the reported mispricing could be model error.** Most prices outside the limits are long shots stuck at the platform's minimum price of 0.1 cents.
+
+Caveats: for bets lasting a day, no option expires inside the window, so only the upper limit applies. Costs are estimated. Statistical tests come in step 7. A one-day pilot ([image](docs/pilot.png)) found the same pattern.
 
 ## Method
 
@@ -37,6 +38,8 @@ A "reach" bet pays $1 if Bitcoin touches a level $B$ at any time. For $B$ above 
 ```
 
 where $C(K)$ and $P(y)$ are call and put prices, and $P(S_T \ge B)$ is the risk-neutral probability of ending above $B$. A price outside these limits is mispriced (before costs) in any model where prices move continuously. A price inside may only reflect a disagreement about models.
+
+Two details matter in practice. Options expiring after the bet give the upper limit and those expiring before give the lower one. And because the Bitcoin forward sits above spot by the funding cost, the barrier is moved to $B \cdot F/S$ on whichever side keeps each limit valid.
 
 ```mermaid
 flowchart LR
@@ -54,7 +57,7 @@ flowchart LR
 - [x] **2. Contracts:** 3,868 bets parsed; all 3,802 that could be tested match their recorded winner
 - [x] **3. Pricing:** digitals, touch prices and bounds, with the hedges tested on random price paths
 - [x] **4. Volatility surface:** SVI curves for all 748 hours; median out-of-sample error 0.68 volatility points, against 3.03 for a flat volatility
-- [ ] **5. Decomposition:** real mispricing versus model error
+- [x] **5. Compare:** every bet-hour compared with its limits; the gap split into "certainly real" and "could be model error"
 - [ ] **6. Realistic models:** Heston, Bates and local volatility
 - [ ] **7. Statistics:** block bootstrap and a holdout month
 - [ ] **8. Dashboard and paper**
@@ -71,6 +74,7 @@ python src/contracts.py                   # turn bet names into contracts
 python src/validate_contracts.py          # check them against real prices
 python src/surface.py                     # fit the volatility surface (about 8 minutes)
 python src/check_surface.py               # check it on unseen trades
+python src/compare.py                     # compare bets with their limits; writes results/ and the chart
 ```
 
 Downloads can be stopped and restarted. Only the Bitcoin rows are kept.
