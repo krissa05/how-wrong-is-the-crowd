@@ -60,3 +60,14 @@ def test_last_ten_orders_only():
     t = pd.date_range("2026-03-10 10:00", periods=15, freq="2min", tz="UTC")
     o = pd.DataFrame(dict(condition_id="x", time=t, D=1, price=[0.1] * 5 + [0.5] * 10))
     assert hourly_market(o).market.iloc[0] == pytest.approx(0.5)
+
+
+def test_cost_follows_the_direction_of_the_trade():
+    from report_models import directional_cost
+    from compare import FUNDING_RATE, OPTION_COST
+    d = pd.DataFrame(dict(market=[0.02, 0.02], upper=[1.0, 1.0], tau=[1.0, 1.0]))
+    d["cost"] = 0.001 + OPTION_COST + FUNDING_RATE * d.market            # step 5: market below its upper limit
+    above = directional_cost(d, pd.Series([0.0, 0.0]))                   # market above a model price of 0
+    below = directional_cost(d, pd.Series([0.5, 0.5]))
+    assert above.iloc[0] == pytest.approx(0.001 + OPTION_COST + FUNDING_RATE * 0.98)
+    assert below.iloc[0] == pytest.approx(0.001 + OPTION_COST + FUNDING_RATE * 0.02)

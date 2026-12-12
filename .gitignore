@@ -5,3 +5,4 @@ __pycache__/
 *.tmp
 .streamlit/secrets.toml
 .env
+prof

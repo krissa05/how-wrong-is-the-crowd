@@ -25,6 +25,23 @@ Prediction markets let people bet on questions like *"Will Bitcoin reach $80,000
 
 Caveats: for bets lasting a day, no option expires inside the window, so only the upper limit applies. Costs are estimated. Statistical tests come in step 7. A one-day pilot ([image](docs/pilot.png)) found the same pattern.
 
+## Second result: realistic models
+
+Every bet-hour was also priced with three models that each fit the same option prices: **Heston** (random volatility), **Bates** (Heston plus jumps) and **local volatility** (fits the surface exactly). The touch prices come from Monte Carlo with exact handling of the path maximum between time steps. The range of the three answers is a "reasonable model" band.
+
+| Share of 27,055 bet-hours | |
+|---|---|
+| Different from the simple formula, after costs | 44.6% |
+| Different from Black-Scholes with the right volatility, after costs | 41.1% |
+| Outside the realistic-model band, after costs | **11.6%** |
+| Outside the model-free limits, after costs | **0.1%** |
+
+The band is 0.9 points wide on average, against 15.1 points for the model-free limits. The models' own prices sit inside those limits 99.6% of the time. Of the bet-hours outside the band, 81% are priced *above* every model, mostly long shots.
+
+**So the answer depends on what you are willing to assume.** With no assumptions, almost nothing is provably mispriced. If you trust that Bitcoin moves like one of these standard models, about one bet-hour in nine is mispriced, nearly always too high.
+
+Fit to option prices (median / 90th percentile, volatility points): Bates 1.10 / 1.67, local volatility 1.14 / 1.51, Heston 1.68 / 2.07. Heston's smile shape is too rigid to reach 1 point on Bitcoin options, which is why the band uses all three.
+
 ## Method
 
 A "reach" bet pays $1 if Bitcoin touches a level $B$ at any time. For $B$ above today's price, [Brown, Hobson and Rogers (2001)](https://doi.org/10.1111/1467-9965.00116) show that option prices alone bound what it can be worth:
@@ -58,7 +75,7 @@ flowchart LR
 - [x] **3. Pricing:** digitals, touch prices and bounds, with the hedges tested on random price paths
 - [x] **4. Volatility surface:** SVI curves for all 748 hours; median out-of-sample error 0.68 volatility points, against 3.03 for a flat volatility
 - [x] **5. Compare:** every bet-hour compared with its limits; the gap split into "certainly real" and "could be model error"
-- [ ] **6. Realistic models:** Heston, Bates and local volatility
+- [x] **6. Realistic models:** Heston, Bates and local volatility priced every bet-hour; 11.6% sit outside their band after costs
 - [ ] **7. Statistics:** block bootstrap and a holdout month
 - [ ] **8. Dashboard and paper**
 
@@ -75,6 +92,8 @@ python src/validate_contracts.py          # check them against real prices
 python src/surface.py                     # fit the volatility surface (about 8 minutes)
 python src/check_surface.py               # check it on unseen trades
 python src/compare.py                     # compare bets with their limits; writes results/ and the chart
+python src/realistic.py                   # price every bet-hour with three models (about 4 hours; resumable)
+python src/report_models.py               # the three percentages; writes results/models.csv
 ```
 
 Downloads can be stopped and restarted. Only the Bitcoin rows are kept.
@@ -83,7 +102,7 @@ Downloads can be stopped and restarted. Only the Bitcoin rows are kept.
 
 | Path | Contents |
 |---|---|
-| `src/` | Data download, quality checks and contract parsing, pricing |
+| `src/` | Data download, quality checks, contract parsing, pricing, volatility surface, models |
 | `tests/` | Automatic tests |
 | `pilot/` | One-day feasibility pilot |
 | `docs/` | Figures |
