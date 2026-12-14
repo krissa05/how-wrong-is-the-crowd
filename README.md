@@ -68,6 +68,25 @@ All the bets ride on the same Bitcoin path, so bet-hours on the same days are no
 
 So the "mispricing" earlier studies report is real in the sense that prices differ from simple formulas, but it does not make money once you trade late and pay to trade.
 
+## Holdout: February 2026
+
+Everything above was designed on March. I then ran the same code, unchanged, once on February 2026: `MONTH=2026-02`, with nothing tuned afterwards. February was a harder month, with Bitcoin falling from about $79,000 to $60,000, and it had fewer bets (113 reach and dip bets, 15,403 bet-hours, no day bets).
+
+| | March (design) | February (holdout) |
+|---|---|---|
+| Average gap from the simple formula | 2.84 pts (2.60 to 3.06) | 2.34 pts (2.01 to 2.69) |
+| Average gap that is certainly real | 0.002 pts (0.001 to 0.004) | 0.003 pts (0.001 to 0.005) |
+| Outside the model-free limits, after costs | 0.1% (0.1% to 0.2%) | 0.3% (0.1% to 0.5%) |
+| Outside the realistic-model band, after costs | 11.6% (10.2% to 13.2%) | 19.9% (14.2% to 24.9%) |
+| ... of which priced too high | 81% | 89% |
+| Option-surface fit, median error | 0.68 vol pts | 0.94 vol pts |
+
+**The main finding holds:** almost none of the reported gap is provably real. More prices sat outside the model band in February, mostly yearly "reach" bets, where the band is only 0.6 points wide. Once again they were nearly all priced *above* the models.
+
+**Trading, holdout.** The rule that trades outside the model-free limits made money on all 9 of its February trades, at +7.1¢ per $1 bet. Those trades fall on only 6 days and 4 groups of weekly bets, so it is too thin to trust. Pooled with March, the 31 trades give +2.8¢, with a 95% interval of −0.4¢ to +6.0¢, which still includes zero. The other two rules again show nothing (pooled: −1.4¢ and +0.4¢, both intervals spanning zero). This is the place to look with more months of data.
+
+Two February bets disagree with their recorded winner. One "reach $75,000" was listed when Bitcoin was already above $75,000, and step 5 drops it. In the other, Bitcoin's low touched exactly $60,000.00 and the platform counted that as not reached.
+
 ## Method
 
 A "reach" bet pays $1 if Bitcoin touches a level $B$ at any time. For $B$ above today's price, [Brown, Hobson and Rogers (2001)](https://doi.org/10.1111/1467-9965.00116) show that option prices alone bound what it can be worth:
@@ -102,7 +121,7 @@ flowchart LR
 - [x] **4. Volatility surface:** SVI curves for all 748 hours; median out-of-sample error 0.68 volatility points, against 3.03 for a flat volatility
 - [x] **5. Compare:** every bet-hour compared with its limits; the gap split into "certainly real" and "could be model error"
 - [x] **6. Realistic models:** Heston, Bates and local volatility priced every bet-hour; 11.6% sit outside their band after costs
-- [x] **7. Statistics:** block-bootstrap intervals on every headline number, forecast scores, regression and a trading test (holdout month still to run)
+- [x] **7. Statistics:** block-bootstrap intervals on every headline number, forecast scores, regression and a trading test, then run once on a February holdout
 - [ ] **8. Dashboard and paper**
 
 ## Run it
@@ -121,6 +140,10 @@ python src/compare.py                     # compare bets with their limits; writ
 python src/realistic.py                   # price every bet-hour with three models (about 4 hours; resumable)
 python src/report_models.py               # the three percentages; writes results/models.csv
 python src/stats.py                       # confidence intervals, forecasts, regression, trading; writes results/statistics.csv
+
+# Holdout: the same steps for another month (PowerShell: $env:MONTH = "2026-02")
+MONTH=2026-02 python src/download_data.py deribit   # and polymarket, then every step above
+python src/stats.py pool                  # trading test on February and March together
 ```
 
 Downloads can be stopped and restarted. Only the Bitcoin rows are kept.

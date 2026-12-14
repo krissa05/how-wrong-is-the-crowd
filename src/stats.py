@@ -227,7 +227,23 @@ def run(path):
     return results
 
 
+def pooled_trading(paths):
+    """The trading test on several months together; the months must be next to each other."""
+    found = {}
+    for path in paths:
+        d = judge(pd.read_parquet(path))
+        for name, s in signals(d).items():
+            found.setdefault(name, []).append(trades(d, s))
+    for name, parts in found.items():
+        res, n = trading(pd.concat(parts, ignore_index=True))
+        show(f"4. Trading '{name}', all months together", res, n,
+             pct=["share of trades that paid out", "profit per dollar of cash locked"])
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["pool"]:                 # python src/stats.py pool: February and March together
+        pooled_trading([ROOT / "data" / "realistic_2026-02.parquet", ROOT / "data" / "realistic.parquet"])
+        sys.exit()
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else data("realistic")
     results = run(path)
     if "trial" not in path.name:
