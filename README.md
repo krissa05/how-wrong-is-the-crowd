@@ -2,11 +2,13 @@
 
 **Testing Bitcoin prediction markets against model-free option bounds**
 
-![Python](https://img.shields.io/badge/python-3.12-1F3A5F) ![License: MIT](https://img.shields.io/badge/license-MIT-1F3A5F) ![Status](https://img.shields.io/badge/status-in%20progress-D1603D)
+![Python](https://img.shields.io/badge/python-3.12-1F3A5F) ![License: MIT](https://img.shields.io/badge/license-MIT-1F3A5F) ![Status](https://img.shields.io/badge/status-complete-1F3A5F)
 
 Prediction markets let people bet on questions like *"Will Bitcoin reach $80,000 in March?"* Recent studies compare those prices with options and report mispricing. But they judge the bets with Black-Scholes-style formulas.
 
 **So is the crowd wrong, or is the formula wrong?** This project measures how much of the gap survives when no pricing model is assumed.
+
+**Answer:** almost none of it. Read the [5-page paper](paper/paper.pdf), or run the dashboard (below) to see any bet hour by hour.
 
 ![How much of the reported mispricing is provably real](docs/headline.png)
 
@@ -122,7 +124,7 @@ flowchart LR
 - [x] **5. Compare:** every bet-hour compared with its limits; the gap split into "certainly real" and "could be model error"
 - [x] **6. Realistic models:** Heston, Bates and local volatility priced every bet-hour; 11.6% sit outside their band after costs
 - [x] **7. Statistics:** block-bootstrap intervals on every headline number, forecast scores, regression and a trading test, then run once on a February holdout
-- [ ] **8. Dashboard and paper**
+- [x] **8. Dashboard and paper:** a Streamlit page to look at any bet, and a [5-page paper](paper/paper.pdf)
 
 ## Run it
 
@@ -144,6 +146,11 @@ python src/stats.py                       # confidence intervals, forecasts, reg
 # Holdout: the same steps for another month (PowerShell: $env:MONTH = "2026-02")
 MONTH=2026-02 python src/download_data.py deribit   # and polymarket, then every step above
 python src/stats.py pool                  # trading test on February and March together
+
+# Dashboard and paper
+python src/export_app_data.py             # small files for the dashboard (app_data/)
+streamlit run streamlit_app.py            # the dashboard, at http://localhost:8501
+python paper/figures.py                   # paper figures; then build paper/paper.tex with pdflatex
 ```
 
 Downloads can be stopped and restarted. Only the Bitcoin rows are kept.
@@ -156,6 +163,8 @@ Downloads can be stopped and restarted. Only the Bitcoin rows are kept.
 | `tests/` | Automatic tests |
 | `pilot/` | One-day feasibility pilot |
 | `docs/` | Figures |
+| `streamlit_app.py`, `app_data/` | Dashboard and the small files it reads |
+| `paper/` | The paper, its LaTeX source and figure script |
 
 ## Data and credits
 

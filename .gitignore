@@ -6,3 +6,8 @@ __pycache__/
 .streamlit/secrets.toml
 .env
 prof
+
+# LaTeX build files
+paper/*.aux
+paper/*.log
+paper/*.out

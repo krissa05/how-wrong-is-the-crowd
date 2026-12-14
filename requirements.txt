@@ -5,3 +5,5 @@ pyarrow
 pytest
 tzdata
 matplotlib
+streamlit
+altair
