@@ -1,0 +1,35 @@
+section,number,estimate,low,high
+headline,average gap from simple formula (pts),2.83747,2.60182,3.05595
+headline,average gap certainly real (pts),0.00186,0.00076,0.00360
+headline,outside model-free limits,0.00111,0.00061,0.00185
+headline,outside realistic models,0.11588,0.10192,0.13200
+headline,off Black-Scholes,0.41087,0.35070,0.50134
+headline,share of band violations that are too high,0.81116,0.75346,0.88510
+brier,Brier market,0.03653,0.02633,0.04604
+brier,Brier Black-Scholes,0.03703,0.02711,0.04733
+brier,Brier simple formula,0.03658,0.02749,0.04583
+brier,Brier Heston,0.03820,0.02803,0.04813
+brier,Brier Bates,0.03921,0.02762,0.05082
+brier,Brier local volatility,0.03669,0.02743,0.04615
+brier,Brier model band middle,0.03780,0.02743,0.04817
+brier,market minus Black-Scholes,-0.00049,-0.00399,0.00359
+brier,market minus simple formula,-0.00005,-0.00226,0.00211
+brier,market minus Heston,-0.00167,-0.00426,0.00129
+brier,market minus Bates,-0.00268,-0.00573,0.00040
+brier,market minus local volatility,-0.00016,-0.00241,0.00246
+brier,market minus model band middle,-0.00127,-0.00355,0.00125
+brier,share that happened,0.07576,0.05774,0.09048
+regression,constant,2.09153,1.58803,2.52179
+regression,log days left,0.22660,0.18571,0.26940
+regression,distance (sd),-0.23003,-0.33873,-0.15580
+regression,weekend,-0.05202,-0.18093,0.10554
+regression,log orders,0.05104,-0.06592,0.18476
+trading: outside realistic models,profit per trade (cents per $1 bet),-2.29927,-6.28094,1.29743
+trading: outside realistic models,profit per dollar of cash locked,-0.03428,-0.09751,0.01909
+trading: outside realistic models,share of trades that paid out,0.64765,0.56363,0.71475
+trading: outside model-free limits,profit per trade (cents per $1 bet),1.03122,-3.18557,3.39846
+trading: outside model-free limits,profit per dollar of cash locked,0.01092,-0.03583,0.03518
+trading: outside model-free limits,share of trades that paid out,0.95455,0.83333,1.00000
+trading: off simple formula,profit per trade (cents per $1 bet),1.56208,-1.33753,4.00870
+trading: off simple formula,profit per dollar of cash locked,0.02325,-0.02058,0.05868
+trading: off simple formula,share of trades that paid out,0.68750,0.63097,0.73729

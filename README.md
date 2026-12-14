@@ -42,6 +42,32 @@ The band is 0.9 points wide on average, against 15.1 points for the model-free l
 
 Fit to option prices (median / 90th percentile, volatility points): Bates 1.10 / 1.67, local volatility 1.14 / 1.51, Heston 1.68 / 2.07. Heston's smile shape is too rigid to reach 1 point on Bitcoin options, which is why the band uses all three.
 
+## How sure are we? (step 7)
+
+All the bets ride on the same Bitcoin path, so bet-hours on the same days are not independent. Every interval below comes from a **moving-block bootstrap**: resample runs of 7 consecutive days, keep every bet-hour on those days, recompute, and repeat 2,000 times. Blocks of 1, 3 or 14 days give similar intervals.
+
+| March 2026 | Estimate | 95% interval |
+|---|---|---|
+| Average gap from the simple formula | 2.84 pts | 2.60 to 3.06 |
+| Average gap that is certainly real | 0.002 pts | 0.001 to 0.004 |
+| Outside the model-free limits, after costs | 0.1% | 0.1% to 0.2% |
+| Outside the realistic-model band, after costs | 11.6% | 10.2% to 13.2% |
+| ... of which priced too high | 81% | 75% to 89% |
+
+**Who forecasts better?** I took one price per resolved bet: 6 hours before the end for day bets, 5 days before for longer ones (396 bets). The Brier scores are the market 0.037, Black-Scholes 0.037, local volatility 0.037, Heston 0.038 and Bates 0.039. Every difference from the market is within ±0.006, so **no forecaster is measurably better.**
+
+**When are gaps largest?** In a regression of |market − model band middle|, each doubling of the time left adds about 0.16 points (95% interval 0.13 to 0.19). Each standard deviation of distance to the level removes 0.23 points (0.16 to 0.34). Weekends and trading activity make no measurable difference.
+
+**Is it tradable?** Trade one hour after the signal, pay half the spread and hold to settlement. Nothing makes money that can be told apart from zero:
+
+| Trade when the price is... | Trades | Profit per $1 bet | 95% interval |
+|---|---|---|---|
+| outside the realistic-model band | 298 | −2.3¢ | −6.3¢ to +1.3¢ |
+| outside the model-free limits | 22 | +1.0¢ | −3.2¢ to +3.4¢ |
+| far from the simple formula | 368 | +1.6¢ | −1.3¢ to +4.0¢ |
+
+So the "mispricing" earlier studies report is real in the sense that prices differ from simple formulas, but it does not make money once you trade late and pay to trade.
+
 ## Method
 
 A "reach" bet pays $1 if Bitcoin touches a level $B$ at any time. For $B$ above today's price, [Brown, Hobson and Rogers (2001)](https://doi.org/10.1111/1467-9965.00116) show that option prices alone bound what it can be worth:
@@ -76,7 +102,7 @@ flowchart LR
 - [x] **4. Volatility surface:** SVI curves for all 748 hours; median out-of-sample error 0.68 volatility points, against 3.03 for a flat volatility
 - [x] **5. Compare:** every bet-hour compared with its limits; the gap split into "certainly real" and "could be model error"
 - [x] **6. Realistic models:** Heston, Bates and local volatility priced every bet-hour; 11.6% sit outside their band after costs
-- [ ] **7. Statistics:** block bootstrap and a holdout month
+- [x] **7. Statistics:** block-bootstrap intervals on every headline number, forecast scores, regression and a trading test (holdout month still to run)
 - [ ] **8. Dashboard and paper**
 
 ## Run it
@@ -94,6 +120,7 @@ python src/check_surface.py               # check it on unseen trades
 python src/compare.py                     # compare bets with their limits; writes results/ and the chart
 python src/realistic.py                   # price every bet-hour with three models (about 4 hours; resumable)
 python src/report_models.py               # the three percentages; writes results/models.csv
+python src/stats.py                       # confidence intervals, forecasts, regression, trading; writes results/statistics.csv
 ```
 
 Downloads can be stopped and restarted. Only the Bitcoin rows are kept.
