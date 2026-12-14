@@ -15,6 +15,7 @@ import pandas as pd
 
 from compare import FUNDING_RATE, OPTION_COST
 from realistic import PATHS
+from period import data, result
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ["heston", "bates", "localvol"]
@@ -59,7 +60,7 @@ def table(d):
 
 
 if __name__ == "__main__":
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data" / "realistic.parquet"
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else data("realistic")
     d = judge(pd.read_parquet(path))
     t = table(d)
     pd.set_option("display.width", 220)
@@ -70,7 +71,7 @@ if __name__ == "__main__":
     print(f"\nmodel prices inside the model-free limits: {d.models_inside_limits.mean():.1%}")
     print("which direction are prices outside the realistic band?",
           (np.sign(d.band_gap[d.outside_models])).map({1: "market too high", -1: "market too low"}).value_counts().to_dict())
-    cal = pd.read_parquet(path.with_name(path.name.replace("realistic", "calibration")))
+    cal = pd.read_parquet(path.with_name(path.name.replace("realistic", "calibration", 1)))
     print("\nfit to options, volatility points (median / 90th percentile)")
     for m in MODELS:
         for kind in ("fit", "mc"):
@@ -79,4 +80,4 @@ if __name__ == "__main__":
                 print(f"  {m:9s} {kind:3s} {col.median():.2f} / {col.quantile(.9):.2f}")
     if "trial" not in path.name:
         (ROOT / "results").mkdir(exist_ok=True)
-        t.to_csv(ROOT / "results" / "models.csv", float_format="%.4f")
+        t.to_csv(result("models"), float_format="%.4f")

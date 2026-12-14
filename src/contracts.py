@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Optional
 from zoneinfo import ZoneInfo
 
+from period import daily_files, data, polymarket_days
+
 ROOT = Path(__file__).resolve().parents[1]
 NEW_YORK, UTC = ZoneInfo("America/New_York"), dt.timezone.utc
 MONTHS = {m: i for i, m in enumerate(
@@ -93,7 +95,7 @@ def build():
     import pandas as pd
     cols = ["market_slug", "condition_id", "opens_at", "close_at", "outcome_seq", "outcome_label",
             "resolution_status", "winning_outcome_label"]
-    files = sorted((ROOT / "data" / "polymarket").glob("*.parquet"))
+    files = [f for f in daily_files("polymarket", polymarket_days()) if f.exists()]
     if not files:
         sys.exit("No data found. Run: python src/download_data.py polymarket")
     t = pd.concat([pd.read_parquet(f, columns=cols) for f in files], ignore_index=True)
@@ -117,7 +119,7 @@ def build():
     print("\nBets by type and window\n" + m[ok].pivot_table(index="kind", columns="window", values="trades",
                                                             aggfunc="size", fill_value=0).to_string())
     out = m[ok].reset_index(drop=True)
-    out.to_parquet(ROOT / "data" / "contracts.parquet", index=False)
+    out.to_parquet(data("contracts"), index=False)
     print(f"\nsaved {len(out):,} contracts")
 
 

@@ -20,6 +20,7 @@ import pandas as pd
 
 from pricing import call, put, touch_black_scholes, touch_lower, touch_reflection, touch_upper
 from surface import PARAMS, YEAR, svi
+from period import NAME, TAG, daily_files, data, polymarket_days, result
 
 ROOT = Path(__file__).resolve().parents[1]
 LAST_ORDERS = 10
@@ -204,7 +205,7 @@ def headline_chart(table, path):
     ax.set_xlabel("Average gap from the simple formula (probability points)")
     every = table.loc[("all", "all")]
     ax.set_title("How much of the reported mispricing is provably real?", loc="left", fontsize=11, pad=22)
-    ax.text(0, 1.02, f"Bitcoin touch bets, March 2026. Certainly real: {every['mean |real| (pts)']:.3f} of "
+    ax.text(0, 1.02, f"Bitcoin touch bets, {NAME}. Certainly real: {every['mean |real| (pts)']:.3f} of "
             f"{every['mean |reported| (pts)']:.1f} points on average, too small to see.",
             transform=ax.transAxes, fontsize=8, color="#555")
     ax.spines[["top", "right"]].set_visible(False)
@@ -215,23 +216,23 @@ def headline_chart(table, path):
 
 
 if __name__ == "__main__":
-    contracts = pd.read_parquet(ROOT / "data" / "contracts.parquet")
+    contracts = pd.read_parquet(data("contracts"))
     contracts = contracts[contracts.kind.isin(["reach", "dip"]) & contracts.start.notna()
                           | contracts.window.eq("deadline")].copy()
     contracts["start"] = contracts.start.fillna(contracts.opens_at)          # deadline bets count from listing
-    candles = pd.read_parquet(ROOT / "data" / "binance" / "btcusdt_1m.parquet").set_index("time")
-    surface = pd.read_parquet(ROOT / "data" / "surface.parquet")
-    o = orders(sorted((ROOT / "data" / "polymarket").glob("*.parquet")), set(contracts.condition_id))
+    candles = pd.read_parquet(data("binance/btcusdt_1m")).set_index("time")
+    surface = pd.read_parquet(data("surface"))
+    o = orders([f for f in daily_files("polymarket", polymarket_days()) if f.exists()], set(contracts.condition_id))
     d = compare(contracts, hourly_market(o), candles, surface)
-    d.to_parquet(ROOT / "data" / "comparison.parquet", index=False)
+    d.to_parquet(data("comparison"), index=False)
     thin = d.orders < MIN_ORDERS
     print(f"dropped {thin.sum():,} of {len(d):,} bet-hours with fewer than {MIN_ORDERS} orders")
     d = d[~thin]
 
     (ROOT / "results").mkdir(exist_ok=True)
     table = summarise(d)
-    table.to_csv(ROOT / "results" / "decomposition.csv", float_format="%.4f")
-    headline_chart(table, ROOT / "docs" / "headline.png")
+    table.to_csv(result("decomposition"), float_format="%.4f")
+    headline_chart(table, ROOT / "docs" / f"headline{TAG}.png")
     pd.set_option("display.width", 200)
     print(table.round(3).to_string())
     print("\nSensitivity: share of observations outside the limits by more than an extra cost")

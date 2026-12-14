@@ -12,11 +12,12 @@ import numpy as np
 import pandas as pd
 
 from surface import MAX_RMSE, PARAMS, butterfly, load_trades, svi
+from period import data
 
 ROOT = Path(__file__).resolve().parents[1]
 
 if __name__ == "__main__":
-    s = pd.read_parquet(ROOT / "data" / "surface.parquet")
+    s = pd.read_parquet(data("surface"))
     s["days"] = pd.cut(s["T"] * 365, [0, 3, 7, 14, 31, 92, 400], labels=["1-3", "3-7", "7-14", "14-31", "31-92", "92+"])
     print("Share of fits accepted, by days to expiry")
     print((s.assign(ok=s.status == "ok").groupby("days", observed=True).ok.agg(["mean", "size"])).round(3).to_string())

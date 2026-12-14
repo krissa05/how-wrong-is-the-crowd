@@ -22,6 +22,7 @@ from compare import MIN_ORDERS, Smile
 from models import LocalVol, fit, simulate, targets, time_grid
 from pricing import implied_vol
 from surface import YEAR
+from period import data
 
 ROOT = Path(__file__).resolve().parents[1]
 PATHS = 32768
@@ -84,11 +85,11 @@ def _work(H):
 
 
 def load():
-    d = pd.read_parquet(ROOT / "data" / "comparison.parquet")
+    d = pd.read_parquet(data("comparison"))
     d = d[d.orders >= MIN_ORDERS].copy()
-    c = pd.read_parquet(ROOT / "data" / "contracts.parquet").set_index("condition_id")
+    c = pd.read_parquet(data("contracts")).set_index("condition_id")
     d["end"] = d.condition_id.map(c.end)
-    s = pd.read_parquet(ROOT / "data" / "surface.parquet")
+    s = pd.read_parquet(data("surface"))
     s = s[(s.status == "ok") & s.time.isin(d.H.unique())]
     smiles = {h: [Smile.from_row(r) for _, r in g.sort_values("T").iterrows()] for h, g in s.groupby("time")}
     return d[d.H.isin(smiles)], smiles
@@ -100,7 +101,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:                                   # quick trial: python src/realistic.py 5
         hours = hours[:: max(1, len(hours) // int(sys.argv[1]))][: int(sys.argv[1])]
     suffix = "_trial" if len(sys.argv) > 1 else ""
-    part = ROOT / "data" / f"realistic_parts{suffix}.pkl"           # progress, so a crash loses little
+    part = data(f"realistic_parts{suffix}", "pkl")           # progress, so a crash loses little
     prices, reports = pd.read_pickle(part) if part.exists() else ([], [])
     done = {r["time"] for r in reports}
     todo = [h for h in hours if h not in done]
@@ -115,7 +116,7 @@ if __name__ == "__main__":
                 print(f"{n} of {len(todo)} hours", flush=True)
     out = d.join(pd.concat(prices))
     rep = pd.DataFrame(reports)
-    out.to_parquet(ROOT / "data" / f"realistic{suffix}.parquet", index=False)
-    rep.to_parquet(ROOT / "data" / f"calibration{suffix}.parquet", index=False)
+    out.to_parquet(data(f"realistic{suffix}"), index=False)
+    rep.to_parquet(data(f"calibration{suffix}"), index=False)
     part.unlink()
     print(rep.filter(like="rmse").describe(percentiles=[.5, .9]).mul(100).round(2).to_string())

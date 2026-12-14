@@ -1,4 +1,4 @@
-"""Download March 2026 Bitcoin prediction-market trades and Deribit option trades.
+"""Download one month (default March 2026, see period.py) of Bitcoin prediction-market trades and Deribit option trades.
 
     python src/download_data.py polymarket
     python src/download_data.py deribit
@@ -19,6 +19,8 @@ from pathlib import Path
 import pandas as pd
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
+
+from period import deribit_days, polymarket_days
 
 ROOT = Path(__file__).resolve().parents[1]
 POLY, DERI = ROOT / "data" / "polymarket", ROOT / "data" / "deribit"
@@ -127,12 +129,10 @@ def deribit(days):
 
 
 if __name__ == "__main__":
-    first, last = dt.date(2026, 2, 28), dt.date(2026, 4, 1)
-    days = [first + dt.timedelta(i) for i in range((last - first).days + 1)]
     what = sys.argv[1] if len(sys.argv) > 1 else ""
     if what == "deribit":
-        deribit(days)                      # one spare day each side for lookbacks
+        deribit(deribit_days())
     elif what == "polymarket":
-        polymarket(days[1:])               # 1 March to 1 April
+        polymarket(polymarket_days())
     else:
         sys.exit(__doc__)

@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-DAY0, DAY1 = dt.date(2026, 3, 1), dt.date(2026, 4, 1)
+from period import FIRST as DAY0, NEXT as DAY1
 problems = []
 
 

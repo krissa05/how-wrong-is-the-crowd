@@ -18,11 +18,14 @@ import pandas as pd
 from download_data import get_json, save
 
 ROOT = Path(__file__).resolve().parents[1]
-FIRST, LAST = dt.datetime(2026, 2, 22, tzinfo=dt.timezone.utc), dt.datetime(2026, 4, 6, 12, tzinfo=dt.timezone.utc)
+from period import FIRST as _F, NEXT as _N, data
+
+FIRST = dt.datetime(_F.year, _F.month, _F.day, tzinfo=dt.timezone.utc) - dt.timedelta(days=7)
+LAST = dt.datetime(_N.year, _N.month, _N.day, tzinfo=dt.timezone.utc) + dt.timedelta(days=5, hours=12)
 
 
 def candles():
-    path = ROOT / "data" / "binance" / "btcusdt_1m.parquet"
+    path = data("binance/btcusdt_1m")
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         rows, t = [], int(FIRST.timestamp() * 1000)
@@ -50,7 +53,7 @@ def outcome(c, px):
 
 
 if __name__ == "__main__":
-    px, all_ = candles(), pd.read_parquet(ROOT / "data" / "contracts.parquet")
+    px, all_ = candles(), pd.read_parquet(data("contracts"))
     finished = all_.winner.isin(["Yes", "No"]) & (all_.end <= px.index.max())
     covered = all_.end > px.index.min()
     covered &= (all_.kind == "above") | (all_.start >= px.index.min())     # needs the whole window

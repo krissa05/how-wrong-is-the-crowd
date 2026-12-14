@@ -14,6 +14,8 @@ import pandas as pd
 from scipy.optimize import least_squares
 from scipy.special import ndtr
 
+from period import FIRST, NEXT, data, daily_files, deribit_days
+
 ROOT = Path(__file__).resolve().parents[1]
 YEAR = 365 * 86_400
 LOOKBACK = pd.Timedelta("12h")
@@ -115,7 +117,7 @@ def prepare(t):
 
 
 def load_trades():
-    files = sorted((ROOT / "data" / "deribit").glob("*.parquet"))
+    files = [f for f in daily_files("deribit", deribit_days()) if f.exists()]
     if not files:
         sys.exit("No data found. Run: python src/download_data.py deribit")
     cols = ["timestamp", "price", "iv", "instrument_name", "index_price", "block_trade_id", "combo_id"]
@@ -177,7 +179,7 @@ def _work(now):
 
 
 if __name__ == "__main__":
-    hours = list(pd.date_range("2026-03-01", "2026-04-01 03:00", freq="h", tz="UTC"))
+    hours = list(pd.date_range(str(FIRST), f"{NEXT} 03:00", freq="h", tz="UTC"))
     rows = []
     with Pool(initializer=_start) as pool:
         for n, r in enumerate(pool.imap(_work, hours, chunksize=4), 1):
@@ -185,7 +187,7 @@ if __name__ == "__main__":
             if n % 100 == 0 or n == len(hours):
                 print(f"{n} of {len(hours)} hours", flush=True)
     out = pd.DataFrame(rows)
-    out.to_parquet(ROOT / "data" / "surface.parquet", index=False)
+    out.to_parquet(data("surface"), index=False)
     print("\n" + out.status.value_counts().to_string())
     good = out[out.status == "ok"]
     print(f"\nfit error in volatility points: median {good.rmse.median() * 100:.2f}, 90th percentile {good.rmse.quantile(.9) * 100:.2f}")
