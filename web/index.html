@@ -1,265 +1,336 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How wrong is the crowd?</title>
-<meta name="description" content="Bitcoin prediction-market bets checked against what Bitcoin options imply, every hour. Almost none of the reported mispricing can be proven.">
+<title>How wrong is the crowd? Bitcoin prediction markets vs the options market</title>
+<meta name="description" content="Every hour of every Bitcoin reach-or-dip bet on Polymarket, checked against what Bitcoin options allow. Almost none of the reported mispricing can be proven.">
+<script>
+  (function () {
+    var saved = localStorage.getItem("theme");
+    var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=9">
 <script src="https://cdn.jsdelivr.net/npm/vega@5.30.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/vega-lite@5.21.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/vega-embed@6.26.0"></script>
-<style>
-  :root {
-    --bg: #ffffff; --surface: #f6f7f9; --text: #1d1f23; --muted: #5d636e; --line: #e1e4e8;
-    --blue: #3F7FD9; --orange: #D1603D; --grey: #8A8A8A;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #15171b; --surface: #1e2126; --text: #e8eaed; --muted: #a2a8b3; --line: #2e323a; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 1080px; margin: 0 auto; padding: 40px 24px 56px; }
-  h1 { font-size: 2.2rem; margin: 0 0 12px; letter-spacing: -0.01em; }
-  h2 { font-size: 1.35rem; margin: 0 0 14px; }
-  .answer { font-size: 1.25rem; font-weight: 650; margin: 18px 0 24px; padding: 14px 18px;
-            border-left: 4px solid var(--orange); background: var(--surface); border-radius: 4px; }
-  p { margin: 0 0 12px; }
-  .muted { color: var(--muted); font-size: 0.9rem; }
-  hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
-  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-bottom: 16px; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .seg button { background: none; border: 0; color: var(--text); padding: 8px 14px; font: inherit; cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--blue); color: #fff; }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
-  select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line);
-           border-radius: 8px; padding: 8px 10px; min-width: 150px; }
-  #bet { min-width: min(520px, 80vw); }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0 8px; }
-  .tile { background: var(--surface); border-radius: 10px; padding: 16px 18px; }
-  .tile .label { font-size: 0.9rem; color: var(--muted); }
-  .tile .value { font-size: 2rem; font-weight: 650; margin: 2px 0; font-variant-numeric: tabular-nums; }
-  .tile .ci { font-size: 0.82rem; color: var(--muted); }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.9rem; margin: 4px 0 6px; }
-  .legend span { display: inline-flex; align-items: center; gap: 7px; }
-  .sw { width: 14px; height: 10px; border-radius: 2px; background: var(--blue); display: inline-block; }
-  .ln { width: 18px; border-top: 2px solid var(--orange); display: inline-block; }
-  .ln.dash { border-top: 2px dashed var(--grey); }
-  .chart { width: 100%; }
-  details { margin-top: 14px; }
-  summary { cursor: pointer; color: var(--muted); }
-  .tablewrap { max-height: 340px; overflow: auto; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; }
-  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-  th, td { padding: 5px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { position: sticky; top: 0; background: var(--surface); }
-  th:first-child, td:first-child { text-align: left; }
-  ul { padding-left: 20px; } li { margin-bottom: 10px; }
-  a { color: var(--blue); }
-  footer { margin-top: 36px; }
-</style>
 </head>
 <body>
-<main>
-  <h1>How wrong is the crowd?</h1>
-  <p>Prediction markets let people bet on whether <strong>Bitcoin will reach or dip to a price</strong>. Earlier studies
-     call these bets <em>mispriced</em> because they differ from a textbook formula. Here every bet is checked against
-     what <strong>Bitcoin options</strong> imply, every hour.</p>
-  <div class="answer">Almost none of the reported mispricing can be proven. Most of it could just be the formula being wrong.</div>
 
-  <div class="controls">
-    <div class="seg" role="group" aria-label="Month" id="months"></div>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">How wrong is the crowd?</a>
+    <nav aria-label="Sections">
+      <a href="#read">Read a bet</a>
+      <a href="#numbers">Answer</a>
+      <a href="#explore">Explore</a>
+      <a href="#patterns">Patterns</a>
+      <a href="#money">Profit?</a>
+      <a href="#calc">Calculator</a>
+      <a href="#method">Method</a>
+    </nav>
+    <div class="seg" role="group" aria-label="Month" id="monthSeg">
+      <button data-m="2026-03" aria-pressed="true">March</button>
+      <button data-m="2026-02" aria-pressed="false">February</button>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark mode">◐</button>
   </div>
-  <div class="tiles" id="tiles"></div>
-  <p class="muted" id="tilenote"></p>
+</header>
 
-  <hr>
-  <h2>Look at one bet</h2>
-  <div class="controls">
-    <label>Length <select id="window"></select></label>
-    <label>Bet <select id="bet"></select></label>
-  </div>
-  <div class="legend">
-    <span><i class="sw" style="opacity:.28"></i>Model-free limits</span>
-    <span><i class="sw" style="opacity:.55"></i>Range of three realistic models</span>
-    <span><i class="ln"></i>Market price</span>
-    <span><i class="ln dash"></i>Textbook formula</span>
-  </div>
-  <div id="price" class="chart"></div>
-  <p id="outcome"></p>
-  <p class="muted" id="spotnote"></p>
-  <div id="spot" class="chart"></div>
-  <details>
-    <summary>Show the numbers as a table</summary>
-    <div class="tablewrap"><table id="table"></table></div>
-  </details>
+<main id="top">
 
-  <hr>
-  <h2>How to read this</h2>
-  <ul>
-    <li><strong>Model-free limits (light band).</strong> Using only option prices, you can build a portfolio that always
-      pays at least as much as the bet, and another that never pays more. If a bet costs more than the first or less than
-      the second, that is free money, whatever model is right. Prices almost never leave this band once trading costs are counted.</li>
-    <li><strong>Realistic models (dark band).</strong> Heston, Bates and local volatility, each fitted to the same options
-      every hour. Prices outside this band are mispriced only if you trust these models. They are, about one hour in nine
-      in March, and almost always priced <em>too high</em>.</li>
-    <li><strong>Can you make money?</strong> Trading one hour later and paying the spread, no rule earns a profit that can
-      be told apart from zero, in March, February or both together.</li>
-  </ul>
-  <footer class="muted">Data: Polymarket trades via the TimeSeventeen/Polymarket-v1 dataset (CC-BY 4.0), Deribit option
-    trades, Binance prices. Intervals are 95%, from a moving-block bootstrap over days. Not investment advice.</footer>
+  <!-- HERO: one real bet, read out in plain words -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Is the crowd wrong about Bitcoin?</h1>
+        <p class="answer">On Polymarket, people bet on questions like <em>“Will Bitcoin dip to $65,000 in March?”</em>
+          Studies call many of these prices wrong, judged by a textbook formula. I checked
+          <b>every hour of every bet</b> against what the Bitcoin options market allows.
+          <b>Almost none of the “mispricing” can be proven.</b></p>
+        <div class="facts" id="facts"></div>
+      </div>
+      <div class="demo" id="demo" aria-live="polite">
+        <div class="loading">Loading a real bet…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW TO READ -->
+  <section id="read">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>How to read a bet in ten seconds</h2>
+        <p>Every chart on this page uses the same three ideas. Learn them once.</p>
+      </div>
+      <div class="guide">
+        <div>
+          <div class="step">Price = chance</div>
+          <h3>A bet pays $1 if it happens</h3>
+          <p>So a price of <b>30¢</b> means the crowd thinks there is about a <b>30% chance</b>. Buy at 30¢ and you
+            win 70¢ if it happens, or lose your 30¢ if it doesn’t.</p>
+          <div class="ruler" id="g1"></div>
+        </div>
+        <div>
+          <div class="step">The wide band</div>
+          <h3>What options make impossible</h3>
+          <p>Bitcoin options let you build a hedge that always pays at least as much as the bet. So the bet can’t
+            sensibly cost more than the hedge. That gives a range, <b>with no model at all</b>.</p>
+          <div class="ruler" id="g2"></div>
+        </div>
+        <div>
+          <div class="step">The narrow band</div>
+          <h3>What realistic models say</h3>
+          <p>Three standard models (Heston, Bates, local volatility), fitted to the same options every hour.
+            Outside this band is <b>suspicious</b>. Outside the wide band is <b>provably wrong</b>.</p>
+          <div class="ruler" id="g3"></div>
+        </div>
+      </div>
+      <div class="key" style="margin-top:14px">
+        <span><i class="sw crd"></i>Crowd’s price</span>
+        <span><i class="sw lim"></i>Model-free limits (from options)</span>
+        <span><i class="sw mod"></i>Realistic models</span>
+        <span><i class="sw ref"></i>Textbook formula</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE ANSWER -->
+  <section id="numbers">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>The answer, in numbers</h2>
+        <p id="numbersSub">How often does a bet look mispriced? It depends entirely on what you assume.</p>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="grid2" style="margin-top:28px">
+        <div class="panel big">
+          <p class="take" id="ladderTake">The stronger your evidence, the less mispricing is left</p>
+          <p class="sub">Share of bet-hours that look mispriced after trading costs, under each test. Lines show 95% intervals.</p>
+          <div class="chart" id="ladder"></div>
+        </div>
+        <div class="panel big">
+          <p class="take" id="dirTake">When prices leave the model range, they are usually too high</p>
+          <p class="sub">Every bet-hour, sorted by how the crowd compares with the three realistic models.</p>
+          <div class="chart" id="direction"></div>
+          <p class="foot" id="dirFoot"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPLORER -->
+  <section id="explore">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Explore any bet, hour by hour</h2>
+        <p>Pick a bet. Move over the chart to read any hour in plain words.</p>
+      </div>
+      <div class="controls">
+        <label class="field">Bet type
+          <select id="kindPick"><option value="all">Reach and dip</option><option value="reach">Reach a price</option><option value="dip">Dip to a price</option></select>
+        </label>
+        <label class="field">Length
+          <select id="windowPick"></select>
+        </label>
+        <label class="field">Bet
+          <select id="betPick"></select>
+        </label>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="explore">
+        <div class="panel big">
+          <p class="take" id="betTitle"></p>
+          <div class="key" style="margin-bottom:6px">
+            <span><i class="sw crd"></i>Crowd’s chance</span>
+            <span><i class="sw lim"></i>Model-free limits</span>
+            <span><i class="sw mod"></i>Realistic models</span>
+            <span><i class="sw ref"></i>Textbook formula</span>
+          </div>
+          <div class="chart" id="betChart"></div>
+          <p class="sub" style="margin:10px 0 2px">Each hour’s verdict</p>
+          <div class="chart" id="verdictStrip"></div>
+          <div class="key" style="margin-top:6px">
+            <span><i class="sw" style="background:var(--crowd)"></i>Crowd above models</span>
+            <span><i class="sw" style="background:var(--ref);opacity:.45"></i>In line</span>
+            <span><i class="sw" style="background:var(--opt)"></i>Crowd below models</span>
+          </div>
+          <p class="sub" style="margin:18px 0 2px" id="spotTitle"></p>
+          <div class="chart" id="spotChart"></div>
+          <details class="table"><summary>Show every hour as a table</summary><div class="tablewrap"><table id="betTable"></table></div></details>
+        </div>
+        <aside class="panel readout" id="readout" aria-live="polite"></aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATTERNS -->
+  <section id="patterns">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Where the gaps hide</h2>
+        <p>The same data, cut different ways. Each chart’s headline is what it shows.</p>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <p class="take" id="lsTake">Long shots are priced well above what models allow</p>
+          <p class="sub">The crowd’s price divided by what the realistic models say the bet is worth, by price level. Above 1× means the crowd charges more. Hover a bar for the numbers.</p>
+          <div class="chart" id="longshots"></div>
+        </div>
+        <div class="panel">
+          <p class="take">How often each price level is priced too high</p>
+          <p class="sub">Share of bet-hours where the crowd is above the model range, after costs.</p>
+          <div class="chart" id="tooHigh"></div>
+        </div>
+        <div class="panel">
+          <p class="take" id="hmTake">Which kinds of bets drift most</p>
+          <p class="sub">Share of bet-hours outside the realistic-model range, by bet type and length.</p>
+          <div class="chart" id="heatmap"></div>
+        </div>
+        <div class="panel">
+          <p class="take">How far the crowd usually sits from the models</p>
+          <p class="sub">Crowd minus the middle of the model range, in percentage points, every bet-hour.</p>
+          <div class="chart" id="hist"></div>
+        </div>
+        <div class="panel span2">
+          <p class="take" id="dailyTake">Day by day: mispricing and the Bitcoin price</p>
+          <p class="sub">Top: share of that day’s bet-hours outside the model range. Bottom: Bitcoin’s daily range and close.</p>
+          <div class="chart" id="daily"></div>
+          <div class="chart" id="dailyBtc"></div>
+        </div>
+        <div class="panel">
+          <p class="take" id="calTake">Did the crowd’s chances come true?</p>
+          <p class="sub">For bets that settled: the crowd’s price against how often those bets happened. On the dashed line, prices were exactly right.</p>
+          <div class="chart" id="calibration"></div>
+          <p class="foot">Each bet counts once. One month follows one Bitcoin path, so hit rates are noisy; the formal test below is the fair comparison.</p>
+        </div>
+        <div class="panel">
+          <p class="take">What makes the textbook gap bigger</p>
+          <p class="sub">Change in the gap (points) from each factor, with 95% intervals. Lines crossing zero mean no clear effect.</p>
+          <div class="chart" id="drivers"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MONEY -->
+  <section id="money">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Could you have made money?</h2>
+        <p>The real test of a mispricing. Each rule trades one hour after the signal, pays the spread and holds the bet to the end.</p>
+      </div>
+      <div class="grid3">
+        <div class="panel span2">
+          <p class="take" id="tradeTake">No trading rule earns a profit you can tell apart from zero</p>
+          <p class="sub">Average profit per $1 bet, in cents, with 95% intervals.</p>
+          <div class="chart" id="trading"></div>
+        </div>
+        <div class="panel">
+          <p class="take">Who forecasts best?</p>
+          <p class="sub">Brier score on settled bets: lower is better. All are within noise of each other.</p>
+          <div class="chart" id="brier"></div>
+        </div>
+        <div class="panel span2">
+          <p class="take">How well each model fits the options</p>
+          <p class="sub">Typical miss against option prices each hour, in volatility points. Bar = median hour, tick = worst 10% of hours.</p>
+          <div class="chart" id="fit"></div>
+        </div>
+        <div class="panel">
+          <p class="take" id="sanityTake"></p>
+          <p class="sub">A check that the two approaches agree: the models’ prices should sit inside the model-free limits.</p>
+          <div class="chart" id="sanity"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section id="calc">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Price a bet yourself</h2>
+        <p>Set up any reach or dip bet. See the textbook chance, the limits options allow, and whether a price would be a good deal.
+          This uses one volatility you choose, so it is a teaching tool, not the full model.</p>
+      </div>
+      <div class="calc">
+        <div class="panel inputs">
+          <div class="seg" role="group" aria-label="Bet type" id="cKind">
+            <button data-k="reach" aria-pressed="true">Reach a price</button>
+            <button data-k="dip" aria-pressed="false">Dip to a price</button>
+          </div>
+          <div class="slider"><label for="cSpot">Bitcoin now <b id="cSpotV"></b></label>
+            <input type="range" id="cSpot" min="20000" max="150000" step="500" value="70000"></div>
+          <div class="slider"><label for="cLevel">Target price <b id="cLevelV"></b></label>
+            <input type="range" id="cLevel" min="20000" max="200000" step="500" value="80000"></div>
+          <div class="slider"><label for="cDays">Days until the bet ends <b id="cDaysV"></b></label>
+            <input type="range" id="cDays" min="1" max="365" step="1" value="30"></div>
+          <div class="slider"><label for="cVol">Volatility <b id="cVolV"></b></label>
+            <input type="range" id="cVol" min="15" max="150" step="1" value="50">
+            <small>How much Bitcoin moves in a year. It has recently been around 40–60%.</small></div>
+          <div class="slider"><label for="cSmile">Smile <b id="cSmileV"></b></label>
+            <input type="range" id="cSmile" min="0" max="100" step="1" value="30">
+            <small>Real options charge extra for big moves. 0 = none.</small></div>
+          <div class="slider"><label for="cPrice">Market price of the bet <b id="cPriceV"></b></label>
+            <input type="range" class="crowd" id="cPrice" min="1" max="99" step="1" value="25"></div>
+          <div class="slider"><label for="cStake">Your stake <b id="cStakeV"></b></label>
+            <input type="range" id="cStake" min="5" max="500" step="5" value="20"></div>
+        </div>
+        <div class="panel big">
+          <p class="take" id="cHead"></p>
+          <div class="ruler" id="cRuler"></div>
+          <div class="key"><span><i class="sw crd"></i>Market price</span><span><i class="sw lim"></i>Model-free limits</span><span><i class="sw ref"></i>Textbook formula</span><span><i class="sw mod"></i>Black–Scholes</span></div>
+          <div class="result-grid" id="cResults"></div>
+          <div class="payoff" id="cPayoff"></div>
+          <p class="recipe" id="cRecipe"></p>
+          <p class="sub" style="margin-top:18px">Chance of touching each target, from Black–Scholes. The dot is your target.</p>
+          <div class="chart" id="cCurve"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METHOD -->
+  <section id="method">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>How this was built</h2>
+        <p>Eight steps, each tested. Every hour uses only data available at that hour.</p>
+      </div>
+      <ol class="steps">
+        <li><b>Collect</b><span>2.2 million Polymarket bet records, 419,000 Deribit option trades and minute-by-minute Binance prices.</span></li>
+        <li><b>Read the bets</b><span>Turn names like “dip to 62k, March 16–22” into exact contracts. 3,802 of 3,802 predicted winners match.</span></li>
+        <li><b>Model-free limits</b><span>Brown–Hobson–Rogers hedges: the cheapest portfolio that always pays at least the bet, and the dearest that never pays more.</span></li>
+        <li><b>Option surface</b><span>An arbitrage-checked SVI curve for every hour. Misses next hour’s trades by 0.68 volatility points.</span></li>
+        <li><b>Compare</b><span>Each bet-hour against the textbook formula and the limits, after spread, option costs and locked-up cash.</span></li>
+        <li><b>Realistic models</b><span>Heston, Bates and local volatility, fitted hourly, 32,768 simulated paths per bet.</span></li>
+        <li><b>Statistics</b><span>Block-bootstrap intervals over days, forecast scores, regression and a trading test with costs.</span></li>
+        <li><b>Holdout</b><span>Built on March, then run once, unchanged, on February. The answer held.</span></li>
+      </ol>
+      <dl class="glossary">
+        <dt>Reach / dip bet</dt><dd>Pays $1 if Bitcoin trades at or beyond the target at any moment before the deadline.</dd>
+        <dt>Bet-hour</dt><dd>One bet, observed in one hour with at least three orders. The unit every percentage on this page counts.</dd>
+        <dt>Textbook formula</dt><dd>The simple “reflection” formula earlier studies used. It assumes one fixed volatility and no jumps.</dd>
+        <dt>Model-free limits</dt><dd>Bounds built from option prices alone. A price outside them, after costs, is money for nothing.</dd>
+        <dt>After costs</dt><dd>A gap only counts if it beats half the bid–ask spread, the cost of the hedging options and 4% a year on locked-up cash.</dd>
+        <dt>95% interval</dt><dd>The range the true number likely sits in, from resampling whole weeks of days so shared Bitcoin moves are respected.</dd>
+      </dl>
+    </div>
+  </section>
 </main>
 
-<script>
-const MONTHS = { "2026-03": "March 2026 (design month)", "2026-02": "February 2026 (holdout)" };
-const WINDOWS = { day: "Day", week: "Week", month: "Month", deadline: "Long-dated" };
-const COLORS = { blue: "#3F7FD9", orange: "#D1603D", grey: "#8A8A8A" };
-const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-const INK = dark ? "#a2a8b3" : "#5d636e", GRID = dark ? "#2e323a" : "#e1e4e8";
-const state = { month: "2026-03", window: "month", bet: null };
-let summary, bets, hours = {};
+<footer>
+  <div class="wrap">
+    <span>Read the full write-up: <a href="paper.pdf">the research paper (PDF)</a>.</span>
+    <span>Data: Polymarket via TimeSeventeen/Polymarket-v1 (CC-BY 4.0), Deribit, Binance. Not investment advice.</span>
+  </div>
+</footer>
 
-const pct = x => (100 * x).toFixed(1) + "%";
-const f = d => x => x.toFixed(d);
-const money = x => "$" + Math.round(x).toLocaleString("en-US");
-
-function tiles() {
-  const s = summary[state.month], iv = s.intervals;
-  const rows = [
-    ["Gap from textbook", s.gap_simple_pts.toFixed(1) + " pts", "headline | average gap from simple formula (pts)", f(1),
-     "Average distance between the market price and the simple formula, in cents per $1 bet."],
-    ["Gap that is provably real", s.certainly_real_pts.toFixed(3) + " pts", "headline | average gap certainly real (pts)", f(3),
-     "How far prices sit outside what any no-jump model allows, after trading costs."],
-    ["Outside model-free limits", pct(s.outside_limits), "headline | outside model-free limits", pct,
-     "Share of bet-hours priced outside the limits after costs."],
-    ["Outside realistic models", pct(s.outside_models), "headline | outside realistic models", pct,
-     "Share of bet-hours outside the range of Heston, Bates and local volatility, after costs."],
-  ];
-  document.getElementById("tiles").innerHTML = rows.map(([label, value, key, fmt, help]) => {
-    const [, lo, hi] = iv[key];
-    return `<div class="tile" title="${help}"><div class="label">${label}</div><div class="value">${value}</div>
-            <div class="ci">95% interval ${fmt(lo)} to ${fmt(hi)}</div></div>`;
-  }).join("");
-  document.getElementById("tilenote").textContent =
-    `${s.bet_hours.toLocaleString("en-US")} bet-hours across ${s.bets} bets. Hover a tile for what it means.`;
-}
-
-function monthButtons() {
-  document.getElementById("months").innerHTML = Object.entries(MONTHS).map(([m, name]) =>
-    `<button data-m="${m}" aria-pressed="${m === state.month}">${name}</button>`).join("");
-}
-
-function fillWindows() {
-  const here = new Set(bets.filter(b => b.month === state.month).map(b => b.window));
-  const ws = Object.keys(WINDOWS).filter(w => here.has(w));
-  if (!ws.includes(state.window)) state.window = ws.includes("month") ? "month" : ws[0];
-  document.getElementById("window").innerHTML = ws.map(w =>
-    `<option value="${w}" ${w === state.window ? "selected" : ""}>${WINDOWS[w]}</option>`).join("");
-}
-
-function fillBets() {
-  const list = bets.filter(b => b.month === state.month && b.window === state.window)
-    .sort((a, b) => a.kind.localeCompare(b.kind) || a.level - b.level);
-  const best = list.reduce((m, b) => (b.outside_models > m.outside_models ? b : m), list[0]);
-  state.bet = best.condition_id;
-  document.getElementById("bet").innerHTML = list.map(b =>
-    `<option value="${b.condition_id}" ${b === best ? "selected" : ""}>${b.title}</option>`).join("");
-}
-
-async function loadMonth(m) {
-  if (!hours[m]) hours[m] = await (await fetch(`json/hours_${m}.json`)).json();
-  return hours[m];
-}
-
-const axisCfg = { labelColor: INK, titleColor: INK, domainColor: GRID, tickColor: GRID, gridColor: GRID,
-                  labelFont: "system-ui", titleFont: "system-ui", titleFontWeight: 500 };
-const baseCfg = { background: null, config: { view: { stroke: null }, axis: axisCfg } };
-
-async function drawBet() {
-  const series = (await loadMonth(state.month))[state.bet];
-  const bet = bets.find(b => b.condition_id === state.bet && b.month === state.month);
-  const rows = series.t.map((t, i) => ({
-    H: t * 3600 * 1000, when: new Date(t * 3600 * 1000).toISOString().slice(0, 16).replace("T", " "), spot: series.spot[i], market: series.market[i], lower: series.lower[i],
-    upper: series.upper[i], band_low: series.band_low[i], band_high: series.band_high[i], simple: series.simple[i],
-  }));
-  const top = Math.max(...rows.flatMap(r => [r.market, r.band_high, r.simple]).filter(v => v != null));
-  const ymax = Math.max(5, Math.min(100, top * 1.3));
-  const y = (field, title) => ({ field, type: "quantitative", title: title ?? null,
-                                 scale: { domain: [0, ymax], clamp: true } });
-  const x = { field: "H", type: "temporal", title: null, scale: { type: "utc" },
-              axis: { labelExpr: "utcFormat(datum.value, '%d %b')", grid: false, labelAngle: 0, tickCount: 8, labelOverlap: true } };
-  const tip = [
-    { field: "when", type: "nominal", title: "Hour (UTC)" },
-    ...[["market", "Market"], ["band_low", "Models, low"], ["band_high", "Models, high"],
-        ["lower", "Limit, low"], ["upper", "Limit, high"], ["simple", "Textbook"]]
-      .map(([field, title]) => ({ field, type: "quantitative", title, format: ".1f" })),
-  ];
-  const price = {
-    $schema: "https://vega.github.io/schema/vega-lite/v5.json", ...baseCfg, width: "container", height: 340,
-    data: { values: rows }, encoding: { x },
-    layer: [
-      { mark: { type: "area", color: COLORS.blue, opacity: 0.28, interpolate: "step-after" },
-        encoding: { y: y("lower", "Price (cents per $1)"), y2: { field: "upper" } } },
-      { mark: { type: "area", color: COLORS.blue, opacity: 0.55, interpolate: "step-after" },
-        encoding: { y: y("band_low"), y2: { field: "band_high" } } },
-      { mark: { type: "line", color: COLORS.grey, strokeDash: [5, 4], strokeWidth: 1.5 }, encoding: { y: y("simple") } },
-      { mark: { type: "line", color: COLORS.orange, strokeWidth: 2 }, encoding: { y: y("market") } },
-      { params: [{ name: "hover", select: { type: "point", fields: ["H"], nearest: true, on: "pointerover",
-                                             clear: "pointerout" } }],
-        mark: { type: "rule", color: COLORS.grey },
-        encoding: { opacity: { condition: { param: "hover", empty: false, value: 0.6 }, value: 0 }, tooltip: tip } },
-      { mark: { type: "point", color: COLORS.orange, filled: true, size: 70, stroke: dark ? "#15171b" : "white",
-                strokeWidth: 2 },
-        encoding: { y: y("market"), opacity: { condition: { param: "hover", empty: false, value: 1 }, value: 0 } } },
-    ],
-  };
-  const spot = {
-    $schema: "https://vega.github.io/schema/vega-lite/v5.json", ...baseCfg, width: "container", height: 160,
-    layer: [
-      { data: { values: rows }, mark: { type: "line", color: COLORS.blue, strokeWidth: 1.5 },
-        encoding: { x, y: { field: "spot", type: "quantitative", title: "Bitcoin (USD)", scale: { zero: false } },
-                    tooltip: [{ field: "when", type: "nominal", title: "Hour (UTC)" },
-                              { field: "spot", type: "quantitative", title: "Bitcoin", format: ",.0f" }] } },
-      { data: { values: [{ level: bet.level }] }, mark: { type: "rule", color: COLORS.orange, strokeDash: [4, 3] },
-        encoding: { y: { field: "level", type: "quantitative" } } },
-    ],
-  };
-  const opts = { actions: false, renderer: "svg" };
-  await vegaEmbed("#price", price, opts);
-  await vegaEmbed("#spot", spot, opts);
-
-  const result = { Yes: "It <strong>happened</strong>.", No: "It <strong>did not happen</strong>." }[bet.winner]
-    ?? "It had <strong>not settled</strong> yet.";
-  document.getElementById("outcome").innerHTML = `${result} Over ${bet.hours} hours with enough trading, the price sat
-    outside the models' range <strong>${Math.round(100 * bet.outside_models)}%</strong> of the time and outside the
-    model-free limits <strong>${Math.round(100 * bet.outside_limits)}%</strong> of the time, after costs.`;
-  document.getElementById("spotnote").textContent = `Bitcoin's price, with the bet's level of ${money(bet.level)} dashed`;
-
-  const n = v => (v == null ? "" : v.toFixed(2));
-  document.getElementById("table").innerHTML =
-    "<tr><th>hour (UTC)</th><th>market</th><th>models low</th><th>models high</th><th>limit low</th><th>limit high</th>" +
-    "<th>textbook</th><th>Bitcoin</th></tr>" +
-    rows.map(r => `<tr><td>${r.when}</td><td>${n(r.market)}</td><td>${n(r.band_low)}</td><td>${n(r.band_high)}</td>
-      <td>${n(r.lower)}</td><td>${n(r.upper)}</td><td>${n(r.simple)}</td><td>${r.spot.toLocaleString("en-US")}</td></tr>`).join("");
-}
-
-async function refresh(level) {
-  if (level <= 0) { monthButtons(); tiles(); fillWindows(); }
-  if (level <= 1) fillBets();
-  await drawBet();
-}
-
-document.getElementById("months").addEventListener("click", e => {
-  const m = e.target.closest("button")?.dataset.m;
-  if (m && m !== state.month) { state.month = m; refresh(0); }
-});
-document.getElementById("window").addEventListener("change", e => { state.window = e.target.value; refresh(1); });
-document.getElementById("bet").addEventListener("change", e => { state.bet = e.target.value; refresh(2); });
-
-(async () => {
-  [summary, bets] = await Promise.all([fetch("json/summary.json").then(r => r.json()),
-                                       fetch("json/bets.json").then(r => r.json())]);
-  await refresh(0);
-})();
-</script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
