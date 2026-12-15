@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-APP, OUT = ROOT / "app_data", ROOT / "web" / "data"
+APP, OUT = ROOT / "app_data", ROOT / "web" / "json"
 COLS = ["market", "lower", "upper", "band_low", "band_high", "simple"]
 
 

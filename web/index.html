@@ -166,7 +166,7 @@ function fillBets() {
 }
 
 async function loadMonth(m) {
-  if (!hours[m]) hours[m] = await (await fetch(`data/hours_${m}.json`)).json();
+  if (!hours[m]) hours[m] = await (await fetch(`json/hours_${m}.json`)).json();
   return hours[m];
 }
 
@@ -256,8 +256,8 @@ document.getElementById("window").addEventListener("change", e => { state.window
 document.getElementById("bet").addEventListener("change", e => { state.bet = e.target.value; refresh(2); });
 
 (async () => {
-  [summary, bets] = await Promise.all([fetch("data/summary.json").then(r => r.json()),
-                                       fetch("data/bets.json").then(r => r.json())]);
+  [summary, bets] = await Promise.all([fetch("json/summary.json").then(r => r.json()),
+                                       fetch("json/bets.json").then(r => r.json())]);
   await refresh(0);
 })();
 </script>

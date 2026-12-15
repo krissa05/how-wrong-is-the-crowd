@@ -8,7 +8,7 @@ Prediction markets let people bet on questions like *"Will Bitcoin reach $80,000
 
 **So is the crowd wrong, or is the formula wrong?** This project measures how much of the gap survives when no pricing model is assumed.
 
-**Answer:** almost none of it. Read the [5-page paper](paper/paper.pdf), or run the dashboard (below) to see any bet hour by hour.
+**Answer:** almost none of it. Read the [5-page paper](paper/paper.pdf), or open the **[live dashboard](https://how-wrong-is-the-crowd.vercel.app)** to see any bet hour by hour.
 
 ![How much of the reported mispricing is provably real](docs/headline.png)
 
@@ -124,7 +124,7 @@ flowchart LR
 - [x] **5. Compare:** every bet-hour compared with its limits; the gap split into "certainly real" and "could be model error"
 - [x] **6. Realistic models:** Heston, Bates and local volatility priced every bet-hour; 11.6% sit outside their band after costs
 - [x] **7. Statistics:** block-bootstrap intervals on every headline number, forecast scores, regression and a trading test, then run once on a February holdout
-- [x] **8. Dashboard and paper:** a Streamlit page to look at any bet, and a [5-page paper](paper/paper.pdf)
+- [x] **8. Dashboard and paper:** a [live dashboard](https://how-wrong-is-the-crowd.vercel.app) (plus a Streamlit version to run locally) to look at any bet, and a [5-page paper](paper/paper.pdf)
 
 ## Run it
 
@@ -150,6 +150,7 @@ python src/stats.py pool                  # trading test on February and March t
 # Dashboard and paper
 python src/export_app_data.py             # small files for the dashboard (app_data/)
 streamlit run streamlit_app.py            # the dashboard, at http://localhost:8501
+python src/export_web.py                  # JSON for the live web dashboard (web/, deployed by Vercel on every push)
 python paper/figures.py                   # paper figures; then build paper/paper.tex with pdflatex
 ```
 
@@ -164,6 +165,7 @@ Downloads can be stopped and restarted. Only the Bitcoin rows are kept.
 | `pilot/` | One-day feasibility pilot |
 | `docs/` | Figures |
 | `streamlit_app.py`, `app_data/` | Dashboard and the small files it reads |
+| `web/` | Static version of the dashboard, live at https://how-wrong-is-the-crowd.vercel.app |
 | `paper/` | The paper, its LaTeX source and figure script |
 
 ## Data and credits
