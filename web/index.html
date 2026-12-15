@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How wrong is the crowd?</title>
+<meta name="description" content="Bitcoin prediction-market bets checked against what Bitcoin options imply, every hour. Almost none of the reported mispricing can be proven.">
+<script src="https://cdn.jsdelivr.net/npm/vega@5.30.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-lite@5.21.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-embed@6.26.0"></script>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f6f7f9; --text: #1d1f23; --muted: #5d636e; --line: #e1e4e8;
+    --blue: #3F7FD9; --orange: #D1603D; --grey: #8A8A8A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15171b; --surface: #1e2126; --text: #e8eaed; --muted: #a2a8b3; --line: #2e323a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 40px 24px 56px; }
+  h1 { font-size: 2.2rem; margin: 0 0 12px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.35rem; margin: 0 0 14px; }
+  .answer { font-size: 1.25rem; font-weight: 650; margin: 18px 0 24px; padding: 14px 18px;
+            border-left: 4px solid var(--orange); background: var(--surface); border-radius: 4px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-bottom: 16px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { background: none; border: 0; color: var(--text); padding: 8px 14px; font: inherit; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+  select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line);
+           border-radius: 8px; padding: 8px 10px; min-width: 150px; }
+  #bet { min-width: min(520px, 80vw); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 18px 0 8px; }
+  .tile { background: var(--surface); border-radius: 10px; padding: 16px 18px; }
+  .tile .label { font-size: 0.9rem; color: var(--muted); }
+  .tile .value { font-size: 2rem; font-weight: 650; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .tile .ci { font-size: 0.82rem; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.9rem; margin: 4px 0 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .sw { width: 14px; height: 10px; border-radius: 2px; background: var(--blue); display: inline-block; }
+  .ln { width: 18px; border-top: 2px solid var(--orange); display: inline-block; }
+  .ln.dash { border-top: 2px dashed var(--grey); }
+  .chart { width: 100%; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--muted); }
+  .tablewrap { max-height: 340px; overflow: auto; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--surface); }
+  th:first-child, td:first-child { text-align: left; }
+  ul { padding-left: 20px; } li { margin-bottom: 10px; }
+  a { color: var(--blue); }
+  footer { margin-top: 36px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>How wrong is the crowd?</h1>
+  <p>Prediction markets let people bet on whether <strong>Bitcoin will reach or dip to a price</strong>. Earlier studies
+     call these bets <em>mispriced</em> because they differ from a textbook formula. Here every bet is checked against
+     what <strong>Bitcoin options</strong> imply, every hour.</p>
+  <div class="answer">Almost none of the reported mispricing can be proven. Most of it could just be the formula being wrong.</div>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Month" id="months"></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <p class="muted" id="tilenote"></p>
+
+  <hr>
+  <h2>Look at one bet</h2>
+  <div class="controls">
+    <label>Length <select id="window"></select></label>
+    <label>Bet <select id="bet"></select></label>
+  </div>
+  <div class="legend">
+    <span><i class="sw" style="opacity:.28"></i>Model-free limits</span>
+    <span><i class="sw" style="opacity:.55"></i>Range of three realistic models</span>
+    <span><i class="ln"></i>Market price</span>
+    <span><i class="ln dash"></i>Textbook formula</span>
+  </div>
+  <div id="price" class="chart"></div>
+  <p id="outcome"></p>
+  <p class="muted" id="spotnote"></p>
+  <div id="spot" class="chart"></div>
+  <details>
+    <summary>Show the numbers as a table</summary>
+    <div class="tablewrap"><table id="table"></table></div>
+  </details>
+
+  <hr>
+  <h2>How to read this</h2>
+  <ul>
+    <li><strong>Model-free limits (light band).</strong> Using only option prices, you can build a portfolio that always
+      pays at least as much as the bet, and another that never pays more. If a bet costs more than the first or less than
+      the second, that is free money, whatever model is right. Prices almost never leave this band once trading costs are counted.</li>
+    <li><strong>Realistic models (dark band).</strong> Heston, Bates and local volatility, each fitted to the same options
+      every hour. Prices outside this band are mispriced only if you trust these models. They are, about one hour in nine
+      in March, and almost always priced <em>too high</em>.</li>
+    <li><strong>Can you make money?</strong> Trading one hour later and paying the spread, no rule earns a profit that can
+      be told apart from zero, in March, February or both together.</li>
+  </ul>
+  <footer class="muted">Data: Polymarket trades via the TimeSeventeen/Polymarket-v1 dataset (CC-BY 4.0), Deribit option
+    trades, Binance prices. Intervals are 95%, from a moving-block bootstrap over days. Not investment advice.</footer>
+</main>
+
+<script>
+const MONTHS = { "2026-03": "March 2026 (design month)", "2026-02": "February 2026 (holdout)" };
+const WINDOWS = { day: "Day", week: "Week", month: "Month", deadline: "Long-dated" };
+const COLORS = { blue: "#3F7FD9", orange: "#D1603D", grey: "#8A8A8A" };
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+const INK = dark ? "#a2a8b3" : "#5d636e", GRID = dark ? "#2e323a" : "#e1e4e8";
+const state = { month: "2026-03", window: "month", bet: null };
+let summary, bets, hours = {};
+
+const pct = x => (100 * x).toFixed(1) + "%";
+const f = d => x => x.toFixed(d);
+const money = x => "$" + Math.round(x).toLocaleString("en-US");
+
+function tiles() {
+  const s = summary[state.month], iv = s.intervals;
+  const rows = [
+    ["Gap from textbook", s.gap_simple_pts.toFixed(1) + " pts", "headline | average gap from simple formula (pts)", f(1),
+     "Average distance between the market price and the simple formula, in cents per $1 bet."],
+    ["Gap that is provably real", s.certainly_real_pts.toFixed(3) + " pts", "headline | average gap certainly real (pts)", f(3),
+     "How far prices sit outside what any no-jump model allows, after trading costs."],
+    ["Outside model-free limits", pct(s.outside_limits), "headline | outside model-free limits", pct,
+     "Share of bet-hours priced outside the limits after costs."],
+    ["Outside realistic models", pct(s.outside_models), "headline | outside realistic models", pct,
+     "Share of bet-hours outside the range of Heston, Bates and local volatility, after costs."],
+  ];
+  document.getElementById("tiles").innerHTML = rows.map(([label, value, key, fmt, help]) => {
+    const [, lo, hi] = iv[key];
+    return `<div class="tile" title="${help}"><div class="label">${label}</div><div class="value">${value}</div>
+            <div class="ci">95% interval ${fmt(lo)} to ${fmt(hi)}</div></div>`;
+  }).join("");
+  document.getElementById("tilenote").textContent =
+    `${s.bet_hours.toLocaleString("en-US")} bet-hours across ${s.bets} bets. Hover a tile for what it means.`;
+}
+
+function monthButtons() {
+  document.getElementById("months").innerHTML = Object.entries(MONTHS).map(([m, name]) =>
+    `<button data-m="${m}" aria-pressed="${m === state.month}">${name}</button>`).join("");
+}
+
+function fillWindows() {
+  const here = new Set(bets.filter(b => b.month === state.month).map(b => b.window));
+  const ws = Object.keys(WINDOWS).filter(w => here.has(w));
+  if (!ws.includes(state.window)) state.window = ws.includes("month") ? "month" : ws[0];
+  document.getElementById("window").innerHTML = ws.map(w =>
+    `<option value="${w}" ${w === state.window ? "selected" : ""}>${WINDOWS[w]}</option>`).join("");
+}
+
+function fillBets() {
+  const list = bets.filter(b => b.month === state.month && b.window === state.window)
+    .sort((a, b) => a.kind.localeCompare(b.kind) || a.level - b.level);
+  const best = list.reduce((m, b) => (b.outside_models > m.outside_models ? b : m), list[0]);
+  state.bet = best.condition_id;
+  document.getElementById("bet").innerHTML = list.map(b =>
+    `<option value="${b.condition_id}" ${b === best ? "selected" : ""}>${b.title}</option>`).join("");
+}
+
+async function loadMonth(m) {
+  if (!hours[m]) hours[m] = await (await fetch(`data/hours_${m}.json`)).json();
+  return hours[m];
+}
+
+const axisCfg = { labelColor: INK, titleColor: INK, domainColor: GRID, tickColor: GRID, gridColor: GRID,
+                  labelFont: "system-ui", titleFont: "system-ui", titleFontWeight: 500 };
+const baseCfg = { background: null, config: { view: { stroke: null }, axis: axisCfg } };
+
+async function drawBet() {
+  const series = (await loadMonth(state.month))[state.bet];
+  const bet = bets.find(b => b.condition_id === state.bet && b.month === state.month);
+  const rows = series.t.map((t, i) => ({
+    H: t * 3600 * 1000, when: new Date(t * 3600 * 1000).toISOString().slice(0, 16).replace("T", " "), spot: series.spot[i], market: series.market[i], lower: series.lower[i],
+    upper: series.upper[i], band_low: series.band_low[i], band_high: series.band_high[i], simple: series.simple[i],
+  }));
+  const top = Math.max(...rows.flatMap(r => [r.market, r.band_high, r.simple]).filter(v => v != null));
+  const ymax = Math.max(5, Math.min(100, top * 1.3));
+  const y = (field, title) => ({ field, type: "quantitative", title: title ?? null,
+                                 scale: { domain: [0, ymax], clamp: true } });
+  const x = { field: "H", type: "temporal", title: null, scale: { type: "utc" },
+              axis: { labelExpr: "utcFormat(datum.value, '%d %b')", grid: false, labelAngle: 0, tickCount: 8, labelOverlap: true } };
+  const tip = [
+    { field: "when", type: "nominal", title: "Hour (UTC)" },
+    ...[["market", "Market"], ["band_low", "Models, low"], ["band_high", "Models, high"],
+        ["lower", "Limit, low"], ["upper", "Limit, high"], ["simple", "Textbook"]]
+      .map(([field, title]) => ({ field, type: "quantitative", title, format: ".1f" })),
+  ];
+  const price = {
+    $schema: "https://vega.github.io/schema/vega-lite/v5.json", ...baseCfg, width: "container", height: 340,
+    data: { values: rows }, encoding: { x },
+    layer: [
+      { mark: { type: "area", color: COLORS.blue, opacity: 0.28, interpolate: "step-after" },
+        encoding: { y: y("lower", "Price (cents per $1)"), y2: { field: "upper" } } },
+      { mark: { type: "area", color: COLORS.blue, opacity: 0.55, interpolate: "step-after" },
+        encoding: { y: y("band_low"), y2: { field: "band_high" } } },
+      { mark: { type: "line", color: COLORS.grey, strokeDash: [5, 4], strokeWidth: 1.5 }, encoding: { y: y("simple") } },
+      { mark: { type: "line", color: COLORS.orange, strokeWidth: 2 }, encoding: { y: y("market") } },
+      { params: [{ name: "hover", select: { type: "point", fields: ["H"], nearest: true, on: "pointerover",
+                                             clear: "pointerout" } }],
+        mark: { type: "rule", color: COLORS.grey },
+        encoding: { opacity: { condition: { param: "hover", empty: false, value: 0.6 }, value: 0 }, tooltip: tip } },
+      { mark: { type: "point", color: COLORS.orange, filled: true, size: 70, stroke: dark ? "#15171b" : "white",
+                strokeWidth: 2 },
+        encoding: { y: y("market"), opacity: { condition: { param: "hover", empty: false, value: 1 }, value: 0 } } },
+    ],
+  };
+  const spot = {
+    $schema: "https://vega.github.io/schema/vega-lite/v5.json", ...baseCfg, width: "container", height: 160,
+    layer: [
+      { data: { values: rows }, mark: { type: "line", color: COLORS.blue, strokeWidth: 1.5 },
+        encoding: { x, y: { field: "spot", type: "quantitative", title: "Bitcoin (USD)", scale: { zero: false } },
+                    tooltip: [{ field: "when", type: "nominal", title: "Hour (UTC)" },
+                              { field: "spot", type: "quantitative", title: "Bitcoin", format: ",.0f" }] } },
+      { data: { values: [{ level: bet.level }] }, mark: { type: "rule", color: COLORS.orange, strokeDash: [4, 3] },
+        encoding: { y: { field: "level", type: "quantitative" } } },
+    ],
+  };
+  const opts = { actions: false, renderer: "svg" };
+  await vegaEmbed("#price", price, opts);
+  await vegaEmbed("#spot", spot, opts);
+
+  const result = { Yes: "It <strong>happened</strong>.", No: "It <strong>did not happen</strong>." }[bet.winner]
+    ?? "It had <strong>not settled</strong> yet.";
+  document.getElementById("outcome").innerHTML = `${result} Over ${bet.hours} hours with enough trading, the price sat
+    outside the models' range <strong>${Math.round(100 * bet.outside_models)}%</strong> of the time and outside the
+    model-free limits <strong>${Math.round(100 * bet.outside_limits)}%</strong> of the time, after costs.`;
+  document.getElementById("spotnote").textContent = `Bitcoin's price, with the bet's level of ${money(bet.level)} dashed`;
+
+  const n = v => (v == null ? "" : v.toFixed(2));
+  document.getElementById("table").innerHTML =
+    "<tr><th>hour (UTC)</th><th>market</th><th>models low</th><th>models high</th><th>limit low</th><th>limit high</th>" +
+    "<th>textbook</th><th>Bitcoin</th></tr>" +
+    rows.map(r => `<tr><td>${r.when}</td><td>${n(r.market)}</td><td>${n(r.band_low)}</td><td>${n(r.band_high)}</td>
+      <td>${n(r.lower)}</td><td>${n(r.upper)}</td><td>${n(r.simple)}</td><td>${r.spot.toLocaleString("en-US")}</td></tr>`).join("");
+}
+
+async function refresh(level) {
+  if (level <= 0) { monthButtons(); tiles(); fillWindows(); }
+  if (level <= 1) fillBets();
+  await drawBet();
+}
+
+document.getElementById("months").addEventListener("click", e => {
+  const m = e.target.closest("button")?.dataset.m;
+  if (m && m !== state.month) { state.month = m; refresh(0); }
+});
+document.getElementById("window").addEventListener("change", e => { state.window = e.target.value; refresh(1); });
+document.getElementById("bet").addEventListener("change", e => { state.bet = e.target.value; refresh(2); });
+
+(async () => {
+  [summary, bets] = await Promise.all([fetch("data/summary.json").then(r => r.json()),
+                                       fetch("data/bets.json").then(r => r.json())]);
+  await refresh(0);
+})();
+</script>
+</body>
+</html>
