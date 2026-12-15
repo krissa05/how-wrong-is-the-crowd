@@ -223,7 +223,7 @@ function direction() {
     height: 210, data: { values: cells },
     mark: { type: "square", size: 300, filled: true, cornerRadius: 3 },
     encoding: {
-      x: { field: "col", type: "ordinal", axis: null, scale: { paddingInner: 0.12 } }, y: { field: "row", type: "ordinal", axis: null },
+      x: { field: "col", type: "ordinal", axis: null }, y: { field: "row", type: "ordinal", axis: null },
       color: { field: "k", type: "nominal", scale: { domain: ["Too high", "Too low", "In line"], range: [T.crowd, T.opt, T.cell] } },
       tooltip: [{ field: "k", title: "Crowd vs models" }, { field: "share", title: "Share of bet-hours" }],
     },
@@ -673,6 +673,6 @@ route();
 (async () => {
   [S, INS, BETS] = await Promise.all([getJSON("json/summary.json"), getJSON("json/insights.json"), getJSON("json/bets.json")]);
   facts(); guide();
-  await hero();
   await paint();
+  await hero();
 })().catch(err => { console.error(err); $("demo").innerHTML = `<p>Could not load the data (${err.message}). Reload the page to try again.</p>`; });
