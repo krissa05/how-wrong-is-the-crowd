@@ -8,259 +8,193 @@
 <script>
   (function () {
     var saved = localStorage.getItem("theme");
-    var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    document.documentElement.dataset.theme = saved || "dark";
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=22">
 <script src="https://cdn.jsdelivr.net/npm/vega@5.30.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/vega-lite@5.21.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/vega-embed@6.26.0"></script>
 </head>
 <body>
+<div class="app">
 
-<header class="bar">
-  <div class="wrap">
-    <a class="brand" href="#top">How wrong is the crowd?</a>
-    <nav aria-label="Sections">
-      <a href="#read">Read a bet</a>
-      <a href="#numbers">Answer</a>
-      <a href="#explore">Explore</a>
-      <a href="#patterns">Patterns</a>
-      <a href="#money">Profit?</a>
-      <a href="#calc">Calculator</a>
-      <a href="#method">Method</a>
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side" aria-label="Dashboard">
+    <a class="logo" href="#/overview" aria-label="How wrong is the crowd? Home">
+      <span class="logo-mark" aria-hidden="true"><i></i><b></b></span>
+      <span class="logo-t">How wrong<br>is the crowd?</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#/overview" data-view="overview"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Overview</span></a>
+      <a href="#/explore" data-view="explore"><svg viewBox="0 0 24 24"><path d="M3.5 17.5l5-6 4 3.5 7.5-9"/><circle cx="20" cy="6" r="1.4"/><path d="M3.5 20.5h17"/></svg><span>Bet explorer</span></a>
+      <a href="#/patterns" data-view="patterns"><svg viewBox="0 0 24 24"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg><span>Patterns</span></a>
+      <a href="#/profit" data-view="profit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 2.9 5.8 1.5 5.8 4.3 0 1.3-1.3 2.1-3 2.1-1.3 0-2.5-.6-3-1.6M12 6v1.8M12 16.3V18"/></svg><span>Profit test</span></a>
+      <a href="#/calc" data-view="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 12h1M12 12h1M15.5 12h0M8.5 15.5h1M12 15.5h1M15.5 15.5v0"/></svg><span>Calculator</span></a>
+      <a href="#/method" data-view="method"><svg viewBox="0 0 24 24"><path d="M5 4.5h10.5L19 8v11.5H5z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 7.5h4"/></svg><span>Method</span></a>
     </nav>
-    <div class="seg" role="group" aria-label="Month" id="monthSeg">
-      <button data-m="2026-03" aria-pressed="true">March</button>
-      <button data-m="2026-02" aria-pressed="false">February</button>
+    <div class="side-foot">
+      <a class="paper" href="paper.pdf" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/></svg>
+        <span>Read the paper<small>IEEE format, PDF</small></span>
+      </a>
+      <button class="theme" id="themeBtn" aria-label="Switch light or dark mode">
+        <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg><span id="themeLbl">Light mode</span>
+      </button>
     </div>
-    <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark mode">◐</button>
-  </div>
-</header>
+  </aside>
 
-<main id="top">
-
-  <!-- HERO: one real bet, read out in plain words -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <h1>Is the crowd wrong about Bitcoin?</h1>
-        <p class="answer">On Polymarket, people bet on questions like <em>“Will Bitcoin dip to $65,000 in March?”</em>
-          Studies call many of these prices wrong, judged by a textbook formula. I checked
-          <b>every hour of every bet</b> against what the Bitcoin options market allows.
-          <b>Almost none of the “mispricing” can be proven.</b></p>
-        <div class="facts" id="facts"></div>
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <header class="top">
+      <div class="top-l">
+        <h1 id="pageTitle">Is the crowd wrong about Bitcoin?</h1>
+        <p id="pageSub"></p>
       </div>
-      <div class="demo" id="demo" aria-live="polite">
-        <div class="loading">Loading a real bet…</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- HOW TO READ -->
-  <section id="read">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>How to read a bet in ten seconds</h2>
-        <p>Every chart on this page uses the same three ideas. Learn them once.</p>
-      </div>
-      <div class="guide">
-        <div>
-          <div class="step">Price = chance</div>
-          <h3>A bet pays $1 if it happens</h3>
-          <p>So a price of <b>30¢</b> means the crowd thinks there is about a <b>30% chance</b>. Buy at 30¢ and you
-            win 70¢ if it happens, or lose your 30¢ if it doesn’t.</p>
-          <div class="ruler" id="g1"></div>
-        </div>
-        <div>
-          <div class="step">The wide band</div>
-          <h3>What options make impossible</h3>
-          <p>Bitcoin options let you build a hedge that always pays at least as much as the bet. So the bet can’t
-            sensibly cost more than the hedge. That gives a range, <b>with no model at all</b>.</p>
-          <div class="ruler" id="g2"></div>
-        </div>
-        <div>
-          <div class="step">The narrow band</div>
-          <h3>What realistic models say</h3>
-          <p>Three standard models (Heston, Bates, local volatility), fitted to the same options every hour.
-            Outside this band is <b>suspicious</b>. Outside the wide band is <b>provably wrong</b>.</p>
-          <div class="ruler" id="g3"></div>
+      <div class="top-r">
+        <div class="seg" role="group" aria-label="Month" id="monthSeg">
+          <button data-m="2026-03" aria-pressed="true">March <small>design</small></button>
+          <button data-m="2026-02" aria-pressed="false">February <small>holdout</small></button>
         </div>
       </div>
-      <div class="key" style="margin-top:14px">
-        <span><i class="sw crd"></i>Crowd’s price</span>
-        <span><i class="sw lim"></i>Model-free limits (from options)</span>
-        <span><i class="sw mod"></i>Realistic models</span>
-        <span><i class="sw ref"></i>Textbook formula</span>
-      </div>
-    </div>
-  </section>
+    </header>
 
-  <!-- THE ANSWER -->
-  <section id="numbers">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>The answer, in numbers</h2>
-        <p id="numbersSub">How often does a bet look mispriced? It depends entirely on what you assume.</p>
-      </div>
-      <div class="stats" id="stats"></div>
-      <div class="grid2" style="margin-top:28px">
-        <div class="panel big">
-          <p class="take" id="ladderTake">The stronger your evidence, the less mispricing is left</p>
-          <p class="sub">Share of bet-hours that look mispriced after trading costs, under each test. Lines show 95% intervals.</p>
+    <!-- ===== OVERVIEW ===== -->
+    <section class="view" data-view="overview" data-title="Is the crowd wrong about Bitcoin?"
+      data-sub="Every hour of every Polymarket reach-or-dip bet, checked against what Bitcoin options allow.">
+      <div class="bento">
+        <div class="kpis c12" id="stats"></div>
+
+        <article class="card c5 r2 hero" id="demo" aria-live="polite"><div class="loading">Loading a real bet…</div></article>
+
+        <article class="card c7">
+          <div class="card-h"><div><h2 id="ladderTake">The stronger your evidence, the less mispricing is left</h2>
+            <p class="sub">Share of bet-hours that look mispriced after trading costs, under each test. Lines are 95% intervals.</p></div>
+            <a class="go" href="#/patterns" aria-label="Open patterns">↗</a></div>
           <div class="chart" id="ladder"></div>
-        </div>
-        <div class="panel big">
-          <p class="take" id="dirTake">When prices leave the model range, they are usually too high</p>
-          <p class="sub">Every bet-hour, sorted by how the crowd compares with the three realistic models.</p>
+        </article>
+
+        <article class="card c4">
+          <div class="card-h"><div><h2 id="dirTake">Out of every 100 bet-hours…</h2>
+            <p class="sub">Each square is 1% of bet-hours, compared with the three realistic models.</p></div></div>
           <div class="chart" id="direction"></div>
           <p class="foot" id="dirFoot"></p>
-        </div>
-      </div>
-    </div>
-  </section>
+        </article>
 
-  <!-- EXPLORER -->
-  <section id="explore">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Explore any bet, hour by hour</h2>
-        <p>Pick a bet. Move over the chart to read any hour in plain words.</p>
-      </div>
-      <div class="controls">
-        <label class="field">Bet type
-          <select id="kindPick"><option value="all">Reach and dip</option><option value="reach">Reach a price</option><option value="dip">Dip to a price</option></select>
-        </label>
-        <label class="field">Length
-          <select id="windowPick"></select>
-        </label>
-        <label class="field">Bet
-          <select id="betPick"></select>
-        </label>
-      </div>
-      <div class="chips" id="chips"></div>
-      <div class="explore">
-        <div class="panel big">
-          <p class="take" id="betTitle"></p>
-          <div class="key" style="margin-bottom:6px">
-            <span><i class="sw crd"></i>Crowd’s chance</span>
-            <span><i class="sw lim"></i>Model-free limits</span>
-            <span><i class="sw mod"></i>Realistic models</span>
-            <span><i class="sw ref"></i>Textbook formula</span>
+        <article class="card c3 answer-card">
+          <h2>The answer</h2>
+          <p>Studies call these bets mispriced against a textbook formula. Against what options actually allow,
+            <b>almost none of it can be proven</b>, and no trading rule profits after costs.</p>
+          <div class="facts" id="facts"></div>
+          <a class="btn" href="#/explore">Explore a bet</a>
+        </article>
+
+        <article class="card c12 guide-card">
+          <div class="card-h"><div><h2>Read any bet in ten seconds</h2>
+            <p class="sub">A bet pays $1 if it happens, so its price is the crowd’s chance. Every ruler on this dashboard works the same way.</p></div>
+            <div class="key">
+              <span><i class="sw crd"></i>Crowd’s price</span><span><i class="sw lim"></i>Options allow (no model)</span>
+              <span><i class="sw mod"></i>Realistic models</span><span><i class="sw ref"></i>Textbook formula</span></div></div>
+          <div class="guide">
+            <div><h3><em>1</em> Price = chance</h3><p>30¢ for a $1 payout means about a 30% chance.</p><div class="ruler" id="g1"></div></div>
+            <div><h3><em>2</em> The wide band</h3><p>Option hedges rule out anything outside it. Outside = <b>provably wrong</b>.</p><div class="ruler" id="g2"></div></div>
+            <div><h3><em>3</em> The narrow band</h3><p>Heston, Bates and local volatility agree here. Outside = <b>suspicious</b>.</p><div class="ruler" id="g3"></div></div>
           </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== EXPLORER ===== -->
+    <section class="view" data-view="explore" hidden data-title="Bet explorer"
+      data-sub="Pick any bet. Move over the chart to read that hour in plain words.">
+      <div class="bento">
+        <div class="card c12 filters">
+          <label class="field">Bet type
+            <select id="kindPick"><option value="all">Reach and dip</option><option value="reach">Reach a price</option><option value="dip">Dip to a price</option></select></label>
+          <label class="field">Length <select id="windowPick"></select></label>
+          <label class="field grow">Bet <select id="betPick"></select></label>
+          <div class="chips" id="chips"></div>
+        </div>
+
+        <article class="card c8 r2">
+          <div class="card-h"><div><h2 id="betTitle"></h2>
+            <div class="key">
+              <span><i class="sw crd"></i>Crowd’s chance</span><span><i class="sw lim"></i>Options allow</span>
+              <span><i class="sw mod"></i>Realistic models</span><span><i class="sw ref"></i>Textbook formula</span></div></div></div>
           <div class="chart" id="betChart"></div>
-          <p class="sub" style="margin:10px 0 2px">Each hour’s verdict</p>
+          <p class="mini">Each hour’s verdict
+            <span class="key inline"><span><i class="sw" style="background:var(--crowd)"></i>Crowd above models</span>
+            <span><i class="sw" style="background:var(--line)"></i>In line</span>
+            <span><i class="sw" style="background:var(--opt)"></i>Crowd below models</span></span></p>
           <div class="chart" id="verdictStrip"></div>
-          <div class="key" style="margin-top:6px">
-            <span><i class="sw" style="background:var(--crowd)"></i>Crowd above models</span>
-            <span><i class="sw" style="background:var(--ref);opacity:.45"></i>In line</span>
-            <span><i class="sw" style="background:var(--opt)"></i>Crowd below models</span>
-          </div>
-          <p class="sub" style="margin:18px 0 2px" id="spotTitle"></p>
+        </article>
+
+        <aside class="card c4 r3 readout" id="readout" aria-live="polite"></aside>
+
+        <article class="card c8">
+          <p class="mini" id="spotTitle"></p>
           <div class="chart" id="spotChart"></div>
           <details class="table"><summary>Show every hour as a table</summary><div class="tablewrap"><table id="betTable"></table></div></details>
-        </div>
-        <aside class="panel readout" id="readout" aria-live="polite"></aside>
+        </article>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- PATTERNS -->
-  <section id="patterns">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Where the gaps hide</h2>
-        <p>The same data, cut different ways. Each chart’s headline is what it shows.</p>
+    <!-- ===== PATTERNS ===== -->
+    <section class="view" data-view="patterns" hidden data-title="Where the gaps hide"
+      data-sub="The same bet-hours, cut different ways. Each headline is what its chart shows.">
+      <div class="bento">
+        <article class="card c6"><h2 id="lsTake">Long shots are priced above the models</h2>
+          <p class="sub">Crowd price ÷ realistic-model value, by price level. Above 1× the crowd charges more.</p>
+          <div class="chart" id="longshots"></div></article>
+        <article class="card c6"><h2>How often each price level is off</h2>
+          <p class="sub">Share of bet-hours above (copper) or below (jade) the model range, after costs.</p>
+          <div class="chart" id="tooHigh"></div></article>
+        <article class="card c5"><h2 id="hmTake">Which bets drift most</h2>
+          <p class="sub">Share of bet-hours outside the realistic models, by type and length.</p>
+          <div class="chart" id="heatmap"></div></article>
+        <article class="card c7"><h2 id="dailyTake">Day by day</h2>
+          <p class="sub">Top: share of each day’s bet-hours outside the models. Bottom: Bitcoin’s daily range.</p>
+          <div class="chart" id="daily"></div><div class="chart" id="dailyBtc"></div></article>
+        <article class="card c4"><h2>How far the crowd sits from the models</h2>
+          <p class="sub">Crowd minus the middle of the model range, in points.</p>
+          <div class="chart" id="hist"></div></article>
+        <article class="card c4"><h2 id="calTake">Did the chances come true?</h2>
+          <p class="sub">Settled bets: price against how often they happened. On the dashed line, prices were exactly right.</p>
+          <div class="chart" id="calibration"></div></article>
+        <article class="card c4"><h2>What widens the textbook gap</h2>
+          <p class="sub">Effect of each factor, in points, with 95% intervals. Crossing zero = no clear effect.</p>
+          <div class="chart" id="drivers"></div></article>
       </div>
-      <div class="grid2">
-        <div class="panel">
-          <p class="take" id="lsTake">Long shots are priced well above what models allow</p>
-          <p class="sub">The crowd’s price divided by what the realistic models say the bet is worth, by price level. Above 1× means the crowd charges more. Hover a bar for the numbers.</p>
-          <div class="chart" id="longshots"></div>
-        </div>
-        <div class="panel">
-          <p class="take">How often each price level is priced too high</p>
-          <p class="sub">Share of bet-hours where the crowd is above the model range, after costs.</p>
-          <div class="chart" id="tooHigh"></div>
-        </div>
-        <div class="panel">
-          <p class="take" id="hmTake">Which kinds of bets drift most</p>
-          <p class="sub">Share of bet-hours outside the realistic-model range, by bet type and length.</p>
-          <div class="chart" id="heatmap"></div>
-        </div>
-        <div class="panel">
-          <p class="take">How far the crowd usually sits from the models</p>
-          <p class="sub">Crowd minus the middle of the model range, in percentage points, every bet-hour.</p>
-          <div class="chart" id="hist"></div>
-        </div>
-        <div class="panel span2">
-          <p class="take" id="dailyTake">Day by day: mispricing and the Bitcoin price</p>
-          <p class="sub">Top: share of that day’s bet-hours outside the model range. Bottom: Bitcoin’s daily range and close.</p>
-          <div class="chart" id="daily"></div>
-          <div class="chart" id="dailyBtc"></div>
-        </div>
-        <div class="panel">
-          <p class="take" id="calTake">Did the crowd’s chances come true?</p>
-          <p class="sub">For bets that settled: the crowd’s price against how often those bets happened. On the dashed line, prices were exactly right.</p>
-          <div class="chart" id="calibration"></div>
-          <p class="foot">Each bet counts once. One month follows one Bitcoin path, so hit rates are noisy; the formal test below is the fair comparison.</p>
-        </div>
-        <div class="panel">
-          <p class="take">What makes the textbook gap bigger</p>
-          <p class="sub">Change in the gap (points) from each factor, with 95% intervals. Lines crossing zero mean no clear effect.</p>
-          <div class="chart" id="drivers"></div>
-        </div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- MONEY -->
-  <section id="money">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Could you have made money?</h2>
-        <p>The real test of a mispricing. Each rule trades one hour after the signal, pays the spread and holds the bet to the end.</p>
-      </div>
-      <div class="grid3">
-        <div class="panel span2">
-          <p class="take" id="tradeTake">No trading rule earns a profit you can tell apart from zero</p>
+    <!-- ===== PROFIT ===== -->
+    <section class="view" data-view="profit" hidden data-title="Could you have made money?"
+      data-sub="Each rule trades one hour after the signal, pays the spread and holds the bet to the end.">
+      <div class="bento">
+        <article class="card c7"><h2 id="tradeTake">No trading rule earns a profit you can tell apart from zero</h2>
           <p class="sub">Average profit per $1 bet, in cents, with 95% intervals.</p>
-          <div class="chart" id="trading"></div>
-        </div>
-        <div class="panel">
-          <p class="take">Who forecasts best?</p>
-          <p class="sub">Brier score on settled bets: lower is better. All are within noise of each other.</p>
-          <div class="chart" id="brier"></div>
-        </div>
-        <div class="panel span2">
-          <p class="take">How well each model fits the options</p>
-          <p class="sub">Typical miss against option prices each hour, in volatility points. Bar = median hour, tick = worst 10% of hours.</p>
-          <div class="chart" id="fit"></div>
-        </div>
-        <div class="panel">
-          <p class="take" id="sanityTake"></p>
-          <p class="sub">A check that the two approaches agree: the models’ prices should sit inside the model-free limits.</p>
-          <div class="chart" id="sanity"></div>
-        </div>
+          <div class="chart" id="trading"></div></article>
+        <article class="card c5"><h2>Who forecasts best?</h2>
+          <p class="sub">Brier score on settled bets. Lower is better; all sit within noise of each other.</p>
+          <div class="chart" id="brier"></div></article>
+        <article class="card c7"><h2>How well each model fits the options</h2>
+          <p class="sub">Typical miss against option prices each hour, in volatility points. Bar = median hour, tick = worst 10%.</p>
+          <div class="chart" id="fit"></div></article>
+        <article class="card c5"><h2 id="sanityTake"></h2>
+          <p class="sub">A cross-check: the models’ own prices should sit inside the model-free limits.</p>
+          <div class="chart" id="sanity"></div></article>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- CALCULATOR -->
-  <section id="calc">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>Price a bet yourself</h2>
-        <p>Set up any reach or dip bet. See the textbook chance, the limits options allow, and whether a price would be a good deal.
-          This uses one volatility you choose, so it is a teaching tool, not the full model.</p>
-      </div>
-      <div class="calc">
-        <div class="panel inputs">
-          <div class="seg" role="group" aria-label="Bet type" id="cKind">
+    <!-- ===== CALCULATOR ===== -->
+    <section class="view" data-view="calc" hidden data-title="Price a bet yourself"
+      data-sub="Set up any reach or dip bet and see what options allow. One volatility you choose, so it teaches the idea; it is not the full model.">
+      <div class="bento">
+        <article class="card c4 r2 inputs">
+          <div class="seg wide" role="group" aria-label="Bet type" id="cKind">
             <button data-k="reach" aria-pressed="true">Reach a price</button>
             <button data-k="dip" aria-pressed="false">Dip to a price</button>
           </div>
@@ -272,7 +206,7 @@
             <input type="range" id="cDays" min="1" max="365" step="1" value="30"></div>
           <div class="slider"><label for="cVol">Volatility <b id="cVolV"></b></label>
             <input type="range" id="cVol" min="15" max="150" step="1" value="50">
-            <small>How much Bitcoin moves in a year. It has recently been around 40–60%.</small></div>
+            <small>How much Bitcoin moves in a year; lately about 40–60%.</small></div>
           <div class="slider"><label for="cSmile">Smile <b id="cSmileV"></b></label>
             <input type="range" id="cSmile" min="0" max="100" step="1" value="30">
             <small>Real options charge extra for big moves. 0 = none.</small></div>
@@ -280,57 +214,53 @@
             <input type="range" class="crowd" id="cPrice" min="1" max="99" step="1" value="25"></div>
           <div class="slider"><label for="cStake">Your stake <b id="cStakeV"></b></label>
             <input type="range" id="cStake" min="5" max="500" step="5" value="20"></div>
-        </div>
-        <div class="panel big">
-          <p class="take" id="cHead"></p>
+        </article>
+        <article class="card c8 calc-main">
+          <h2 id="cHead"></h2>
           <div class="ruler" id="cRuler"></div>
-          <div class="key"><span><i class="sw crd"></i>Market price</span><span><i class="sw lim"></i>Model-free limits</span><span><i class="sw ref"></i>Textbook formula</span><span><i class="sw mod"></i>Black–Scholes</span></div>
+          <div class="key"><span><i class="sw crd"></i>Market price</span><span><i class="sw lim"></i>Options allow</span><span><i class="sw ref"></i>Textbook formula</span><span><i class="sw mod"></i>Black–Scholes</span></div>
           <div class="result-grid" id="cResults"></div>
-          <div class="payoff" id="cPayoff"></div>
-          <p class="recipe" id="cRecipe"></p>
-          <p class="sub" style="margin-top:18px">Chance of touching each target, from Black–Scholes. The dot is your target.</p>
-          <div class="chart" id="cCurve"></div>
-        </div>
+        </article>
+        <article class="card c4 payoff-card"><h2>Your bet</h2><div class="payoff" id="cPayoff"></div><p class="recipe" id="cRecipe"></p></article>
+        <article class="card c4"><h2>Chance by target</h2><p class="sub">Black–Scholes chance of touching each target. The dot is yours.</p><div class="chart" id="cCurve"></div></article>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- METHOD -->
-  <section id="method">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>How this was built</h2>
-        <p>Eight steps, each tested. Every hour uses only data available at that hour.</p>
+    <!-- ===== METHOD ===== -->
+    <section class="view" data-view="method" hidden data-title="How this was built"
+      data-sub="Eight steps, each tested. Every hour uses only data available at that hour.">
+      <div class="bento">
+        <article class="card c8"><h2>The pipeline</h2>
+          <ol class="steps">
+            <li><b>Collect</b><span>2.2 million Polymarket bet records, 419,000 Deribit option trades, minute-by-minute Binance prices.</span></li>
+            <li><b>Read the bets</b><span>Names like “dip to 62k, March 16–22” become exact contracts. 3,802 of 3,802 winners match.</span></li>
+            <li><b>Model-free limits</b><span>Brown–Hobson–Rogers hedges: the cheapest portfolio that always pays at least the bet.</span></li>
+            <li><b>Option surface</b><span>An arbitrage-checked SVI curve every hour. Misses next hour’s trades by 0.68 vol points.</span></li>
+            <li><b>Compare</b><span>Each bet-hour against the formula and the limits, after spread, option costs and locked cash.</span></li>
+            <li><b>Realistic models</b><span>Heston, Bates and local volatility fitted hourly; 32,768 simulated paths per bet.</span></li>
+            <li><b>Statistics</b><span>Block-bootstrap intervals over days, Brier scores, regression and a trading test.</span></li>
+            <li><b>Holdout</b><span>Built on March, then run once, unchanged, on February. The answer held.</span></li>
+          </ol>
+        </article>
+        <article class="card c4"><h2>Words used here</h2>
+          <dl class="glossary">
+            <dt>Reach / dip bet</dt><dd>Pays $1 if Bitcoin trades at or beyond the target at any moment before the deadline.</dd>
+            <dt>Bet-hour</dt><dd>One bet in one hour with at least three orders. Every percentage counts these.</dd>
+            <dt>Textbook formula</dt><dd>The “reflection” formula earlier studies used: one fixed volatility, no jumps.</dd>
+            <dt>Model-free limits</dt><dd>Bounds from option prices alone. Outside them, after costs, is money for nothing.</dd>
+            <dt>After costs</dt><dd>Half the bid–ask spread, the hedge options and 4% a year on locked-up cash.</dd>
+            <dt>95% interval</dt><dd>Where the true number likely sits, from resampling whole weeks of days.</dd>
+          </dl>
+        </article>
+        <article class="card c12 credits">
+          <span>Data: Polymarket via TimeSeventeen/Polymarket-v1 (CC-BY 4.0), Deribit, Binance. Not investment advice.</span>
+          <a class="btn" href="paper.pdf" target="_blank" rel="noopener">Read the research paper</a>
+        </article>
       </div>
-      <ol class="steps">
-        <li><b>Collect</b><span>2.2 million Polymarket bet records, 419,000 Deribit option trades and minute-by-minute Binance prices.</span></li>
-        <li><b>Read the bets</b><span>Turn names like “dip to 62k, March 16–22” into exact contracts. 3,802 of 3,802 predicted winners match.</span></li>
-        <li><b>Model-free limits</b><span>Brown–Hobson–Rogers hedges: the cheapest portfolio that always pays at least the bet, and the dearest that never pays more.</span></li>
-        <li><b>Option surface</b><span>An arbitrage-checked SVI curve for every hour. Misses next hour’s trades by 0.68 volatility points.</span></li>
-        <li><b>Compare</b><span>Each bet-hour against the textbook formula and the limits, after spread, option costs and locked-up cash.</span></li>
-        <li><b>Realistic models</b><span>Heston, Bates and local volatility, fitted hourly, 32,768 simulated paths per bet.</span></li>
-        <li><b>Statistics</b><span>Block-bootstrap intervals over days, forecast scores, regression and a trading test with costs.</span></li>
-        <li><b>Holdout</b><span>Built on March, then run once, unchanged, on February. The answer held.</span></li>
-      </ol>
-      <dl class="glossary">
-        <dt>Reach / dip bet</dt><dd>Pays $1 if Bitcoin trades at or beyond the target at any moment before the deadline.</dd>
-        <dt>Bet-hour</dt><dd>One bet, observed in one hour with at least three orders. The unit every percentage on this page counts.</dd>
-        <dt>Textbook formula</dt><dd>The simple “reflection” formula earlier studies used. It assumes one fixed volatility and no jumps.</dd>
-        <dt>Model-free limits</dt><dd>Bounds built from option prices alone. A price outside them, after costs, is money for nothing.</dd>
-        <dt>After costs</dt><dd>A gap only counts if it beats half the bid–ask spread, the cost of the hedging options and 4% a year on locked-up cash.</dd>
-        <dt>95% interval</dt><dd>The range the true number likely sits in, from resampling whole weeks of days so shared Bitcoin moves are respected.</dd>
-      </dl>
-    </div>
-  </section>
-</main>
+    </section>
+  </main>
+</div>
 
-<footer>
-  <div class="wrap">
-    <span>Read the full write-up: <a href="paper.pdf">the research paper (PDF)</a>.</span>
-    <span>Data: Polymarket via TimeSeventeen/Polymarket-v1 (CC-BY 4.0), Deribit, Binance. Not investment advice.</span>
-  </div>
-</footer>
-
-<script src="app.js?v=9"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
