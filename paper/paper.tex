@@ -1,127 +1,281 @@
-\documentclass[11pt]{article}
-\usepackage[a4paper,margin=2.4cm]{geometry}
-\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,hyperref,xcolor}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\hypersetup{colorlinks,linkcolor=black,citecolor=black,urlcolor=blue!50!black}
-\setlength{\parskip}{4pt}
-\setlength{\parindent}{0pt}
-
-\title{How Wrong Is the Crowd?\\[2pt]\large Model-free option bounds for Bitcoin prediction markets}
-\author{[Your name]\\\small Interactive dashboard: \url{https://how-wrong-is-the-crowd.vercel.app}\\\small Code: \url{https://github.com/krissa05/how-wrong-is-the-crowd}}
-\date{December 2026}
+\documentclass[conference,letterpaper]{IEEEtran}
+\IEEEoverridecommandlockouts
+% IEEE conference template conventions: Times, 10 pt, two columns, IEEE reference style.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
 \begin{document}
+
+\title{How Wrong Is the Crowd? Model-Free Option Bounds for Bitcoin Prediction Markets}
+
+\author{\IEEEauthorblockN{[Your Name]}
+\IEEEauthorblockA{\textit{[Department of Computer Science and Engineering]} \\
+\textit{[University Name]}\\
+{[City, Country]}\\
+{[email address]}}
+}
+
 \maketitle
 
 \begin{abstract}
-Prediction markets let people bet on whether Bitcoin will reach, or dip to, a price level before a deadline. Earlier work calls these bets mispriced when they differ from a textbook formula. That conclusion depends on the formula. I price 666 Polymarket ``reach'' and ``dip'' bets every hour against three benchmarks built from Deribit option prices. The first is a set of model-free bounds that hold for any model with continuous prices. The second is the range of three calibrated models (Heston, Bates and local volatility). The third is Black--Scholes. In March 2026 the average gap from the textbook formula is 2.8 cents per dollar, but only 0.002 cents of it lies outside the model-free bounds after trading costs. Prices sit outside the realistic-model range 11.6\% of the time, and 81\% of those are priced too high. The market forecasts outcomes as well as the models do. No trading rule earns a profit distinguishable from zero. A February 2026 holdout, run once with unchanged code, gives the same picture.
+Prediction markets let traders bet on whether Bitcoin will reach, or dip to, a price level before a deadline. Such bets are routinely described as mispriced when their prices differ from a textbook barrier-option formula, but that conclusion depends on the formula being correct. This paper prices 666 Polymarket touch bets every hour against three benchmarks built from Deribit option prices: model-free bounds that hold for every continuous-price model, the range spanned by three calibrated models (Heston, Bates and local volatility), and Black--Scholes. In March 2026 the mean absolute gap from the textbook formula is 2.84 cents per dollar, yet only 0.002 cents of it lies outside the model-free bounds after trading costs, and 0.1\% of bet-hours violate the bounds. Against the calibrated models, 11.6\% of bet-hours are mispriced, 81\% of them priced too high, concentrated in long shots. Brier scores show the market forecasts outcomes as well as the models, and no trading rule earns a profit distinguishable from zero. A February 2026 holdout, run once with unchanged code, reproduces every qualitative finding. The apparent inefficiency of these markets is therefore mostly a statement about the benchmark model rather than about the crowd.
 \end{abstract}
 
+\begin{IEEEkeywords}
+prediction markets, barrier options, model-free bounds, robust hedging, volatility surface, Bitcoin, market efficiency, block bootstrap
+\end{IEEEkeywords}
+
 \section{Introduction}
-Prediction markets are often described as efficient aggregators of beliefs \cite{wz04}. For a bet on a financial price there is a sharper test: the same event can be priced from the options market. A bet that pays \$1 if Bitcoin \emph{touches} a level $B$ before time $T$ is a one-touch digital option. If Bitcoin follows geometric Brownian motion, it has a closed-form price. Comparing market prices with that formula produces large apparent mispricings.
+\IEEEPARstart{P}{rediction} markets are widely regarded as efficient aggregators of dispersed beliefs \cite{wz04, manski06}. When the event being traded is the path of a financial asset, a sharper test is available: the same event can also be priced from the options market. A contract that pays \$1 if Bitcoin \emph{touches} a level $B$ before time $T$ is a one-touch digital option. Under geometric Brownian motion it has a closed-form price \cite{bs73, rr91}, and comparing market prices with that formula produces large apparent mispricings.
 
-The problem is that the formula is only one model. Options on Bitcoin show a pronounced volatility smile and term structure, and touch prices are sensitive to both. A gap from Black--Scholes therefore mixes two things: genuine mispricing, and the formula being wrong. This paper separates them. Using only option prices, it derives bounds that every continuous-price model must respect \cite{bhr01}. Any price outside them, after costs, is provably wrong. Any price inside them could be explained by some model. Between these extremes, three standard models fitted to the same options give a ``reasonable'' range.
+The difficulty is that the formula is a single model. Bitcoin options exhibit a pronounced volatility smile and term structure, and touch prices are highly sensitive to both. A deviation from Black--Scholes therefore conflates two effects: genuine mispricing by the crowd, and misspecification of the benchmark. This paper separates them. Using only traded option prices, it constructs the robust bounds of Brown, Hobson and Rogers \cite{bhr01, hobson98}, which every model with continuous price paths must respect. A price outside these bounds, net of costs, admits a model-free arbitrage. A price inside them can be rationalised by some model. Between these extremes, three standard models calibrated to the same options define a ``reasonable'' range.
 
-The contributions are:
-(i) an hourly, look-ahead-free comparison of 42,458 bet-hours with model-free bounds and three calibrated models;
-(ii) a decomposition of the reported gap into a provable part and a part that could be model error;
-(iii) inference that respects the shared Bitcoin path, through a moving-block bootstrap \cite{kunsch89}, plus forecast scores, a trading test and an untouched holdout month.
+The contributions of this paper are as follows.
+\begin{enumerate}
+\item An hourly, look-ahead-free comparison of 42,458 bet-hours of Polymarket touch bets with model-free bounds and three calibrated models.
+\item A decomposition of the reported gap from the textbook formula into a component that is provably real and a component attributable to model choice.
+\item Inference that respects the common Bitcoin path through a moving-block bootstrap \cite{kunsch89}, together with proper scoring of forecasts \cite{brier50}, an executable trading test and an untouched holdout month.
+\end{enumerate}
 
-\section{Data}
-\textbf{Bets.} Polymarket trades come from the public TimeSeventeen/Polymarket-v1 dataset (CC-BY 4.0, pinned revision). A parser turns market names such as \texttt{will-bitcoin-dip-to-62k-march-16-22} into a contract: direction, level and a start and end time in New York time, including the daylight-saving change. All 3,868 target bets in March parse. For all 3,802 that can be checked against Binance one-minute prices, the winner implied by the price path matches the recorded winner. For each bet and hour $H$, the market price is the average of the last ten orders in $[H-1\text{h},H)$, and an hour needs at least three orders. Bets that have already touched their level are dropped.
+The remainder of the paper is organised as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:data} describes the data, Section~\ref{sec:method} presents the methodology, Section~\ref{sec:results} reports results, Section~\ref{sec:holdout} reports the holdout, and Sections~\ref{sec:limits}--\ref{sec:conclusion} discuss limitations and conclude.
 
-\textbf{Options.} Deribit Bitcoin option trades: 419,000 in March and 522,000 in February. For each hour, I fit an SVI smile \cite{gatheral04} to each expiry, using only trades from the previous 12 hours. Penalties enforce no butterfly and no calendar arbitrage \cite{gj14}. Out of sample, on the next hour's trades, the median error is 0.68 volatility points, against 3.03 for a flat volatility per expiry. In February the figures are 0.94 and 3.91.
+\section{Related Work}\label{sec:related}
+\textit{Prediction markets.} Wolfers and Zitzewitz \cite{wz04} survey the evidence that prediction-market prices are good forecasts, while Manski \cite{manski06} shows that prices need not equal mean beliefs when traders are heterogeneous. Snowberg and Wolfers \cite{sw10} document the favourite--long-shot bias, in which low-probability outcomes are systematically overpriced; Section~\ref{sec:results} finds the same pattern here.
 
-\textbf{Sample.} After filtering, March has 27,055 bet-hours across 553 bets (day, week, month and long-dated). February has 15,403 bet-hours across 113 bets, with no day bets listed.
+\textit{Option-implied probabilities.} Breeden and Litzenberger \cite{bl78} show that the risk-neutral density is recoverable from the second strike derivative of call prices. Digital prices, and the lower bound in this paper, use the first derivative. Smile parameterisations such as SVI \cite{gatheral04, gj14} make this derivative stable and free of static arbitrage.
 
-\section{Method}
-\subsection{Model-free bounds}
-Consider a reach bet with $B>S_0$ and zero carry, for simplicity; the code includes the funding basis. Buy $1/(B-K)$ calls with strike $K<B$ that expire at or after the bet's end. If $B$ is touched, sell $1/(B-K)$ units forward at $B$. This portfolio pays at least \$1 whenever the bet pays, and at least zero otherwise, whatever path Bitcoin takes. Hence
+\textit{Robust pricing of barrier options.} Hobson \cite{hobson98} introduced model-independent bounds for path-dependent claims from vanilla prices, and Brown, Hobson and Rogers \cite{bhr01} derived the corresponding super- and sub-replicating strategies for barrier and touch options. This paper applies those strategies empirically to a market where the barrier claim trades separately from the options.
+
+\textit{Model-based pricing.} The calibrated benchmarks are the stochastic-volatility model of Heston \cite{heston93}, its jump extension by Bates \cite{bates96}, and the local-volatility model of Dupire \cite{dupire94}, priced with the Fourier method of Lewis \cite{lewis01} and a piecewise-constant term structure \cite{mn03}.
+
+\section{Data}\label{sec:data}
+\subsection{Prediction-Market Bets}
+Polymarket trades are taken from the public TimeSeventeen/Polymarket-v1 dataset (CC-BY 4.0) at a pinned revision. A parser maps market identifiers such as \texttt{will-bitcoin-dip-to-62k-march-16-22} to a contract $(\text{direction}, B, t_0, T)$, with times in New York local time across the daylight-saving change. All 3,868 target bets in March 2026 parse. For all 3,802 bets that can be checked against Binance one-minute prices, the winner implied by the price path matches the recorded resolution, which validates both the parser and the settlement convention.
+
+For each bet and hour $H$, the market price $m$ is the mean of the last ten orders in $[H-1\,\mathrm{h}, H)$. An hour is retained only if it contains at least three orders, and bets whose level has already been touched are removed.
+
+\subsection{Options}
+Deribit Bitcoin option trades provide 419,000 observations in March and 522,000 in February. For each hour and expiry, an SVI smile \cite{gatheral04}
 \begin{equation}
-\text{Touch}(B) \;\le\; \min_{K<B}\frac{C(K)}{B-K}.
+w(k) = a + b\left\{\rho\,(k-m) + \sqrt{(k-m)^2+\sigma^2}\right\}
+\label{eq:svi}
 \end{equation}
-The lower bound uses options expiring at or before the bet's end. A digital at $B$, plus $1/(B-y)$ calls at $B$ minus $1/(B-y)$ puts at $y<B$, with a forward sale at the touch, never pays more than the bet if prices do not jump over $B$:
+is fitted to total implied variance $w$ as a function of log-moneyness $k$, using only trades from the preceding 12 hours. Penalty terms enforce the absence of butterfly and calendar arbitrage \cite{gj14}. On the following hour's trades, which the fit has not seen, the median absolute error is 0.68 volatility points, against 3.03 for a flat volatility per expiry. The February figures are 0.94 and 3.91.
+
+\subsection{Sample}
+After filtering, March contains 27,055 bet-hours across 553 bets with day, week, month and long-dated horizons. February contains 15,403 bet-hours across 113 bets, with no day bets listed.
+
+\section{Methodology}\label{sec:method}
+\subsection{Benchmark Formulas}
+Let $S_0$ be the spot price, $\sigma$ the at-the-money volatility, $\tau = T-t$ and $b = \ln(B/S_0)$. The \emph{reflection formula} used in earlier analyses ignores the drift of log-price,
 \begin{equation}
-\text{Touch}(B) \;\ge\; D(B) + \max_{y<B}\frac{C(B)-P(y)}{B-y}.
+P_{\text{refl}} = 2\,\Phi\!\left(-\frac{|b|}{\sigma\sqrt{\tau}}\right),
+\label{eq:refl}
 \end{equation}
-Dip bets are the mirror image. The upper bound survives jumps and the lower bound does not. No listed option expires inside a one-day window, so day bets have only an upper bound.
+while the exact Black--Scholes touch probability with zero carry, $\mu = -\sigma^2/2$ and $\varepsilon = \operatorname{sign}(b)$, is
+\begin{equation}
+P_{\text{BS}} = \Phi\!\left(\varepsilon\frac{-b+\mu\tau}{\sigma\sqrt{\tau}}\right) + e^{2\mu b/\sigma^2}\,\Phi\!\left(\varepsilon\frac{-b-\mu\tau}{\sigma\sqrt{\tau}}\right).
+\label{eq:bs}
+\end{equation}
 
-\subsection{Costs and the decomposition}
-A price outside the bounds is exploitable only after costs. These are half the Polymarket bid--ask spread, estimated from buy and sell orders in the hour; one cent for trading the hedge options; and 4\% a year on the cash a position locks up until settlement. Locking cash matters most for long-dated bets. With $\ell \le u$ the bounds, $m$ the market price, $s$ the textbook price and $c$ the cost,
-\[
-\underbrace{m-s}_{\text{reported}} \;=\; \underbrace{\operatorname{sign}(o)\max(|o|-c,0)}_{\text{certainly real}} \;+\; \text{could be model error},\qquad o = m-\operatorname{clip}(m,\ell,u).
-\]
+\subsection{Model-Free Bounds}
+Consider a reach bet with $B > S_0$; the code also applies the funding basis between perpetual and spot. Buy $1/(B-K)$ calls with strike $K<B$ expiring at or after $T$. If $B$ is touched, sell $1/(B-K)$ units forward at $B$. At expiry the position pays $\left[(S_T-K)^+ - (S_T-B)\right]/(B-K) \geq 1$ whenever the bet pays, and $(S_T-K)^+/(B-K)\geq 0$ otherwise, on every price path. Hence
+\begin{equation}
+P_{\text{touch}}(B) \;\le\; u \equiv \min_{K<B}\frac{C(K)}{B-K}.
+\label{eq:upper}
+\end{equation}
+For the lower bound, take options expiring at or before $T$: a digital $D(B)$ paying at $S_T>B$, plus $1/(B-y)$ calls at $B$ minus $1/(B-y)$ puts at $y<B$, with a forward sale at the touch. If prices do not jump across $B$, this position never pays more than the bet, so
+\begin{equation}
+P_{\text{touch}}(B) \;\ge\; \ell \equiv D(B) + \max_{y<B}\frac{C(B)-P(y)}{B-y}.
+\label{eq:lower}
+\end{equation}
+Dip bets are the mirror image. The upper bound \eqref{eq:upper} survives jumps; the lower bound \eqref{eq:lower} does not. Because no listed option expires inside a one-day window, day bets have only an upper bound.
 
-\subsection{Realistic models}
-Every hour, I fit Heston \cite{heston93} and Bates \cite{bates96} to a grid of SVI implied volatilities across all expiries, priced by the Lewis Fourier formula \cite{lewis01}. Both use a piecewise-constant long-run variance per expiry \cite{mn03}, so they match the term structure. Local volatility comes from Dupire's formula \cite{dupire94} applied to the SVI surface. Touch prices come from 32,768 antithetic Monte Carlo paths with full-truncation Euler steps. The maximum or minimum between steps is sampled exactly from the Brownian bridge, so coarse steps do not miss touches. Median fit errors are 1.10 (Bates), 1.14 (local volatility) and 1.68 (Heston) volatility points. Heston's smile is too rigid for Bitcoin, which is why the range uses all three. The ``realistic band'' is the minimum to maximum of the three, widened by two simulation standard errors.
+\subsection{Transaction Costs and Decomposition}
+A violation is exploitable only net of costs $c$, which comprise half the Polymarket bid--ask spread estimated from buy and sell orders in the hour, one cent for trading the hedging options, and 4\% per year on the cash that a position locks until settlement. Locked cash dominates for long-dated bets. With $s$ the reflection price \eqref{eq:refl} and $o = m - \operatorname{clip}(m, \ell, u)$ the distance outside the bounds,
+\begin{equation}
+\underbrace{m-s}_{\text{reported}} = \underbrace{\operatorname{sign}(o)\max(|o|-c,\,0)}_{\text{certainly real}} + \underbrace{e}_{\text{model error}}.
+\label{eq:decomp}
+\end{equation}
 
-\subsection{Inference}
-All bets share one Bitcoin path, so bet-hours on the same day are strongly dependent. Every interval comes from a moving-block bootstrap \cite{kunsch89} over calendar days: blocks of 7 days, 2,000 resamples. Blocks of 1, 3 and 14 days give similar intervals.
+\subsection{Calibrated Models}
+Each hour, the Heston model \cite{heston93}
+\begin{equation}
+\frac{dS_t}{S_t} = \sqrt{v_t}\,dW_t, \qquad dv_t = \kappa(\theta_t - v_t)\,dt + \xi\sqrt{v_t}\,dZ_t,
+\label{eq:heston}
+\end{equation}
+with $d\langle W,Z\rangle_t = \rho\,dt$, and its extension with log-normal jumps by Bates \cite{bates96}, are fitted to a grid of SVI implied volatilities across all expiries. Prices are computed with the Lewis formula \cite{lewis01}. The long-run variance $\theta_t$ is piecewise constant between expiries \cite{mn03}, so both models match the term structure. Local volatility is obtained by applying Dupire's formula \cite{dupire94} to the SVI surface. Touch probabilities are estimated from 32,768 antithetic Monte Carlo paths with full-truncation Euler steps, and the extremum between steps is sampled exactly from the Brownian bridge so that coarse steps do not miss touches.
 
-\section{Results}
-\begin{figure}[t]
-\centering\includegraphics[width=\linewidth]{fig_example.pdf}
-\caption{``Will Bitcoin dip to \$65,000 in March?'', hourly. The market tracks the textbook formula closely and sits inside the model-free limits throughout, but often lies just above the range of the three models.}
+The \emph{model band} is the minimum to maximum of the three model prices, widened by two Monte Carlo standard errors. Table~\ref{tab:fit} reports calibration quality; Heston's smile is too rigid for Bitcoin, which motivates using the range of all three models rather than any single one.
+
+\begin{table}[!t]
+\caption{Calibration Error Against Option Prices (Volatility Points)}
+\label{tab:fit}
+\centering
+\begin{tabular}{lcccc}
+\hline
+& \multicolumn{2}{c}{March} & \multicolumn{2}{c}{February}\\
+Model & Median & 90th pct. & Median & 90th pct.\\
+\hline
+Heston & 1.68 & 2.07 & 1.92 & 2.74\\
+Bates & 1.10 & 1.67 & 1.39 & 2.16\\
+Local volatility & 1.14 & 1.51 & 1.23 & 1.86\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Statistical Inference}
+All bets share one Bitcoin path, so bet-hours on the same day are strongly dependent and conventional standard errors would be far too narrow. Every interval in this paper is a 95\% percentile interval from a moving-block bootstrap \cite{kunsch89} over calendar days, with 7-day blocks and 2,000 resamples. Statistics are computed as ratios of daily sums so that each resample respects the daily weighting. Block lengths of 1, 3 and 14 days give similar intervals.
+
+Forecast accuracy is measured by the Brier score \cite{brier50}, $\mathrm{BS} = N^{-1}\sum_i (p_i - y_i)^2$, using one price per resolved bet: 6 hours before expiry for day bets and 5 days before for longer bets. The trading test enters at the next hourly price after a signal, pays half the spread, takes one position per bet and holds to settlement.
+
+\section{Results}\label{sec:results}
+\subsection{Almost Nothing Is Provably Mispriced}
+Table~\ref{tab:headline} reports the headline results. The mean absolute distance from the reflection formula is 2.84 cents per dollar, but only 0.002 cents of it lies outside the model-free bounds once costs are paid. Before costs, 9.6\% of bet-hours sit outside the bounds; two filters remove almost all of them. Requiring three orders per hour removes isolated prints, such as a single 69-cent trade on a bet worth about 7 cents, and charging for locked cash removes most remaining long-dated violations. As a consistency check, the calibrated model prices lie inside the model-free bounds in 99.6\% of bet-hours.
+
+\begin{table}[!t]
+\caption{Headline Results With 95\% Block-Bootstrap Intervals}
+\label{tab:headline}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcc}
+\hline
+& March 2026 & February 2026\\
+& (design) & (holdout)\\
+\hline
+Mean $|m-s|$ (cents) & 2.84 [2.60, 3.06] & 2.34 [2.01, 2.69]\\
+Certainly real (cents) & 0.002 [0.001, 0.004] & 0.003 [0.001, 0.005]\\
+Outside bounds (\%) & 0.1 [0.1, 0.2] & 0.3 [0.1, 0.5]\\
+Outside model band (\%) & 11.6 [10.2, 13.2] & 19.9 [14.2, 24.9]\\
+\quad of which too high (\%) & 81 [75, 89] & 89 [85, 92]\\
+Differs from BS (\%) & 41.1 [35.1, 50.1] & 42.2 [37.5, 47.2]\\
+\hline
+\multicolumn{3}{p{0.92\columnwidth}}{\footnotesize All shares are of bet-hours and are net of transaction costs. $m$: market price; $s$: reflection formula \eqref{eq:refl}; BS: exact Black--Scholes \eqref{eq:bs}.}
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:ladder} shows how the share of bet-hours flagged as mispriced falls as the benchmark becomes less model-dependent: from 44.6\% against the reflection formula to 0.1\% against the model-free bounds. Fig.~\ref{fig:example} illustrates a single bet: the market tracks the reflection formula and stays inside the bounds throughout, but frequently sits just above the model band.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_ladder.pdf}
+\caption{Share of bet-hours flagged as mispriced after costs under each benchmark, from most to least model-dependent. Horizontal lines are 95\% block-bootstrap intervals.}
+\label{fig:ladder}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_example.pdf}
+\caption{Hourly prices for ``Will Bitcoin dip to \$65,000 in March?''. The market stays inside the model-free bounds throughout, but often lies just above the range of the three calibrated models.}
 \label{fig:example}
 \end{figure}
 
-\begin{table}[t]
-\centering\small
-\begin{tabular}{lcc}
-\toprule
-& March 2026 (design) & February 2026 (holdout)\\
-\midrule
-Average gap from textbook formula (cents) & 2.84 \;[2.60, 3.06] & 2.34 \;[2.01, 2.69]\\
-Average gap certainly real (cents) & 0.002 \;[0.001, 0.004] & 0.003 \;[0.001, 0.005]\\
-Outside model-free bounds, after costs & 0.1\% \;[0.1, 0.2] & 0.3\% \;[0.1, 0.5]\\
-Outside realistic-model band, after costs & 11.6\% \;[10.2, 13.2] & 19.9\% \;[14.2, 24.9]\\
-\quad of which priced too high & 81\% \;[75, 89] & 89\% \;[85, 92]\\
-Different from Black--Scholes, after costs & 41.1\% \;[35.1, 50.1] & 42.2\% \;[37.5, 47.2]\\
-\bottomrule
+\subsection{Under Standard Models, Prices Are Often Too High}
+The model band is narrow, 0.9 cents wide on average against 15.1 cents for the bounds. After costs, 11.6\% of bet-hours lie outside it and 81\% of those are priced above every model. Table~\ref{tab:types} shows that violations occur across all horizons and directions, with month-long reach bets the least affected. Fig.~\ref{fig:longshots} shows where the excess sits: bets priced below 5 cents trade at roughly 1.8--1.9 times the model value, while bets above 10 cents trade close to it. This is the favourite--long-shot bias familiar from betting markets \cite{sw10}. It remains a statement about the models rather than a proof, since a model with fatter tails could close the gap.
+
+\begin{table}[!t]
+\caption{Mispricing by Bet Type, March 2026 (\% of Bet-Hours, After Costs)}
+\label{tab:types}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrcccc}
+\hline
+Type & Horizon & Bet-hrs & vs.\ BS & Band & Bounds & Width\\
+\hline
+Reach & Day & 2,402 & 29.3 & 16.8 & 0.54 & 16.3\\
+Reach & Week & 2,396 & 39.4 & 8.9 & 0.50 & 11.5\\
+Reach & Month & 5,147 & 31.2 & 3.3 & 0.00 & 2.7\\
+Reach & Long & 3,437 & 22.4 & 17.4 & 0.00 & 99.4\\
+Dip & Day & 2,461 & 38.6 & 14.6 & 0.12 & 23.9\\
+Dip & Week & 2,724 & 59.4 & 15.7 & 0.07 & 11.4\\
+Dip & Month & 5,692 & 53.6 & 8.0 & 0.00 & 3.9\\
+Dip & Long & 2,796 & 52.8 & 18.3 & 0.00 & 100.0\\
+\hline
+\multicolumn{3}{l}{All} & 41.1 & 11.6 & 0.11 & 15.1\\
+\hline
+\multicolumn{7}{p{0.93\columnwidth}}{\footnotesize ``Band'': outside the model band; ``Bounds'': outside the model-free bounds; ``Width'': median width of the bounds in cents.}
 \end{tabular}
-\caption{Headline numbers with 95\% moving-block bootstrap intervals.}
-\label{tab:headline}
 \end{table}
 
-\textbf{Almost nothing is provably mispriced.} Table~\ref{tab:headline} shows that the average distance from the textbook formula is 2.8 cents per dollar. Of that, 0.002 cents lies outside the model-free bounds once costs are paid. Before costs, 9.6\% of bet-hours sit outside the bounds. Two filters remove almost all of them: requiring three orders in an hour, which removes one-off trades such as a single 69-cent print on a bet worth about 7 cents, and charging for locked-up cash. The model prices themselves fall inside the model-free bounds 99.6\% of the time, which is a useful consistency check.
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_longshots.pdf}
+\caption{Ratio of the market price to the midpoint of the model band, by market-price bucket. Values above one indicate that the crowd prices the bet above the calibrated models.}
+\label{fig:longshots}
+\end{figure}
 
-\textbf{Under standard models, prices are often too high.} The realistic band is narrow, 0.9 cents wide on average against 15.1 cents for the bounds. After costs, 11.6\% of bet-hours lie outside it, and 81\% of those are priced above every model, mostly long shots (Figure~\ref{fig:example}). This matches the favourite--long-shot bias seen in betting markets \cite{sw10}. It is a statement about models, not a proof: a model with fatter tails could close the gap.
+\subsection{Forecast Accuracy}
+On 396 resolved March bets, the Brier scores are 0.037 for the market, Black--Scholes and local volatility, and 0.038 and 0.039 for Heston and Bates. Every difference from the market lies within $\pm 0.006$ and every interval spans zero. In February, with only 69 resolved bets, the scores are noisier; the market is marginally better than Bates and indistinguishable from the other benchmarks. The crowd therefore forecasts outcomes as well as the option-implied models.
 
-\textbf{The market forecasts as well as the models.} I take one price per resolved bet, 6 hours before the end for day bets and 5 days before for longer ones, giving 396 bets in March. The Brier scores are 0.037 for the market, Black--Scholes and local volatility, and 0.038 and 0.039 for Heston and Bates. Every difference from the market lies within $\pm0.006$, with intervals spanning zero except Bates in February, which is marginally worse.
+\subsection{Determinants of the Gap}
+Regressing the absolute gap on bet characteristics shows that each doubling of the time remaining adds 0.16 cents [0.13, 0.19], and each standard deviation of distance between the level and the current price removes 0.23 cents [0.16, 0.34]. Weekends and trading activity have no measurable effect.
 
-\textbf{When are gaps largest?} Regressing $|m-\text{band midpoint}|$ on the regressors shows that each doubling of the time left adds 0.16 cents [0.13, 0.19]. Each standard deviation of distance between the level and the current price removes 0.23 cents [0.16, 0.34]. Weekends and trading activity have no measurable effect.
+\subsection{Tradability}
+Table~\ref{tab:trading} reports the trading test. In March, trading against the model band loses 2.3 cents per dollar, trading outside the model-free bounds earns 1.0 cent over 22 trades, and trading against the reflection formula earns 1.6 cents. All three intervals include zero.
 
-\textbf{It is not tradable.} Each rule trades at the bet's next hourly price after the signal, pays half the spread and holds to settlement, one trade per bet. In March, trading against the realistic band loses 2.3 cents per \$1 [$-6.3$, $+1.3$]. Trading outside the model-free bounds earns 1.0 cent [$-3.2$, $+3.4$] over 22 trades. Trading against the textbook formula earns 1.6 cents [$-1.3$, $+4.0$].
+\begin{table}[!t]
+\caption{Trading Test: Profit per \$1 Bet (Cents) With 95\% Intervals}
+\label{tab:trading}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcc}
+\hline
+Signal & March & February\\
+\hline
+Outside model band & $-2.3$ [$-6.3$, 1.3] & 2.7 [$-2.7$, 7.9]\\
+Outside bounds & 1.0 [$-3.2$, 3.4] & 7.1 [4.1, 9.1]\\
+Off reflection formula & 1.6 [$-1.3$, 4.0] & $-5.1$ [$-11.4$, 4.0]\\
+\hline
+\multicolumn{3}{p{0.9\columnwidth}}{\footnotesize Entry at the next hourly price after the signal, half-spread paid, one position per bet, held to settlement.}
+\end{tabular}
+\end{table}
 
-\section{Holdout}
-All choices above were made on March. The same code then ran once on February 2026, a harder month in which Bitcoin fell from about \$79,000 to \$60,000. Figure~\ref{fig:holdout} and Table~\ref{tab:headline} show that the main result holds: the provable gap is 0.003 cents and 0.3\% of bet-hours lie outside the bounds. More prices fall outside the model band (19.9\%), mostly long-dated reach bets where the band is only 0.6 cents wide, and once again almost all are too high.
+\section{Out-of-Sample Validation}\label{sec:holdout}
+All design choices were fixed on March. The same code was then run once on February 2026, a more turbulent month in which Bitcoin fell from about \$79,000 to \$60,000. Fig.~\ref{fig:holdout} and Table~\ref{tab:headline} show that the main result holds: the provable gap is 0.003 cents and 0.3\% of bet-hours lie outside the bounds. More prices fall outside the model band (19.9\%), mostly long-dated reach bets for which the band is only 0.6 cents wide, and again nearly all of them are priced too high.
 
-One rule looked profitable. Trading outside the model-free bounds won all 9 of its February trades, at 7.1 cents each. Those trades fall on 6 days and come from 4 groups of weekly bets, so they are close to a single trade repeated. Pooled with March, 31 trades earn 2.8 cents [$-0.4$, $+6.0$]. That is not significant, but it is the natural thing to test with more months.
+One rule appeared profitable. Trading outside the model-free bounds won all 9 of its February trades at 7.1 cents each. These trades fall on 6 days and come from 4 groups of weekly bets, so they are close to a single trade repeated. Pooled with March, 31 trades earn 2.8 cents [$-0.4$, 6.0], which is not significant but is the natural hypothesis to test with additional months.
 
-\begin{figure}[t]
-\centering\includegraphics[width=\linewidth]{fig_holdout.pdf}
-\caption{Design month against holdout month: estimates with 95\% block-bootstrap intervals.}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_holdout.pdf}
+\caption{Design month (March) against holdout month (February): point estimates with 95\% block-bootstrap intervals.}
 \label{fig:holdout}
 \end{figure}
 
-\section{Limitations}
-The lower bound assumes no jumps across the level, which is a real risk for Bitcoin; the upper bound does not need this. Costs are estimates. In particular, the option-hedging cost is a flat cent, and the hedge also needs a dynamic forward trade at the touch. Day bets have only an upper bound. The models are fitted to option prices, not to bet prices, so the band reflects the option market's view of risk. Two months of data give limited power for the trading test, and the February sample has no day bets.
+\section{Limitations}\label{sec:limits}
+The lower bound assumes that prices do not jump across the level, a material risk for Bitcoin; the upper bound does not require this assumption. Transaction costs are estimates; in particular, the option-hedging cost is a flat cent, and the hedge also requires a dynamic forward trade at the touch. Day bets have only an upper bound. The models are calibrated to option prices rather than to bet prices, so the band reflects the option market's view of risk. Finally, two months of data give limited power for the trading test, and the February sample contains no day bets.
 
-\section{Conclusion}
-Measured against a textbook formula, Bitcoin prediction markets look mispriced. Measured against what the options market rules out, they almost never are. Measured against three standard models, about one bet-hour in nine is mispriced, nearly always too high, but that conclusion rests on trusting the models, and no rule turns it into money. How wrong the crowd looks depends mostly on what one is willing to assume.
+\section{Conclusion}\label{sec:conclusion}
+Measured against a textbook formula, Bitcoin prediction markets appear substantially mispriced. Measured against what the options market rules out, they almost never are. Measured against three calibrated models, roughly one bet-hour in nine is mispriced, nearly always too high, but this conclusion rests on trusting those models, and no trading rule converts it into a reliable profit. How wrong the crowd appears depends chiefly on what the analyst is willing to assume. Future work should extend the sample to more months and assets, and incorporate jump-robust lower bounds.
 
-\begin{thebibliography}{99}\small
-\bibitem{bates96} D.~S. Bates. Jumps and stochastic volatility: exchange rate processes implicit in Deutsche mark options. \emph{Review of Financial Studies}, 9(1):69--107, 1996.
-\bibitem{bhr01} H.~Brown, D.~Hobson and L.~C.~G. Rogers. Robust hedging of barrier options. \emph{Mathematical Finance}, 11(3):285--314, 2001.
-\bibitem{dupire94} B.~Dupire. Pricing with a smile. \emph{Risk}, 7(1):18--20, 1994.
-\bibitem{gatheral04} J.~Gatheral. A parsimonious arbitrage-free implied volatility parameterization with application to the valuation of volatility derivatives. Presentation, Global Derivatives, 2004.
-\bibitem{gj14} J.~Gatheral and A.~Jacquier. Arbitrage-free SVI volatility surfaces. \emph{Quantitative Finance}, 14(1):59--71, 2014.
-\bibitem{heston93} S.~L. Heston. A closed-form solution for options with stochastic volatility with applications to bond and currency options. \emph{Review of Financial Studies}, 6(2):327--343, 1993.
-\bibitem{kunsch89} H.~R. K\"unsch. The jackknife and the bootstrap for general stationary observations. \emph{Annals of Statistics}, 17(3):1217--1241, 1989.
-\bibitem{lewis01} A.~L. Lewis. A simple option formula for general jump-diffusion and other exponential L\'evy processes. Working paper, 2001.
-\bibitem{mn03} S.~Mikhailov and U.~N\"ogel. Heston's stochastic volatility model: implementation, calibration and some extensions. \emph{Wilmott Magazine}, July 2003.
-\bibitem{sw10} E.~Snowberg and J.~Wolfers. Explaining the favorite--long shot bias: is it risk-love or misperceptions? \emph{Journal of Political Economy}, 118(4):723--746, 2010.
-\bibitem{wz04} J.~Wolfers and E.~Zitzewitz. Prediction markets. \emph{Journal of Economic Perspectives}, 18(2):107--126, 2004.
+\section*{Data Availability}
+An interactive dashboard with every bet-hour is available at \url{https://how-wrong-is-the-crowd.vercel.app}. Code is available from the author on request.
+
+\begin{thebibliography}{00}
+\bibitem{wz04} J. Wolfers and E. Zitzewitz, ``Prediction markets,'' \textit{J. Econ. Perspect.}, vol. 18, no. 2, pp. 107--126, 2004.
+\bibitem{manski06} C. F. Manski, ``Interpreting the predictions of prediction markets,'' \textit{Econ. Lett.}, vol. 91, no. 3, pp. 425--429, 2006.
+\bibitem{bs73} F. Black and M. Scholes, ``The pricing of options and corporate liabilities,'' \textit{J. Polit. Econ.}, vol. 81, no. 3, pp. 637--654, 1973.
+\bibitem{rr91} E. Reiner and M. Rubinstein, ``Breaking down the barriers,'' \textit{Risk}, vol. 4, no. 8, pp. 28--35, 1991.
+\bibitem{bhr01} H. Brown, D. Hobson, and L. C. G. Rogers, ``Robust hedging of barrier options,'' \textit{Math. Finance}, vol. 11, no. 3, pp. 285--314, 2001.
+\bibitem{hobson98} D. G. Hobson, ``Robust hedging of the lookback option,'' \textit{Finance Stoch.}, vol. 2, no. 4, pp. 329--347, 1998.
+\bibitem{kunsch89} H. R. K\"unsch, ``The jackknife and the bootstrap for general stationary observations,'' \textit{Ann. Statist.}, vol. 17, no. 3, pp. 1217--1241, 1989.
+\bibitem{brier50} G. W. Brier, ``Verification of forecasts expressed in terms of probability,'' \textit{Mon. Weather Rev.}, vol. 78, no. 1, pp. 1--3, 1950.
+\bibitem{sw10} E. Snowberg and J. Wolfers, ``Explaining the favorite--long shot bias: Is it risk-love or misperceptions?'' \textit{J. Polit. Econ.}, vol. 118, no. 4, pp. 723--746, 2010.
+\bibitem{bl78} D. T. Breeden and R. H. Litzenberger, ``Prices of state-contingent claims implicit in option prices,'' \textit{J. Bus.}, vol. 51, no. 4, pp. 621--651, 1978.
+\bibitem{gatheral04} J. Gatheral, ``A parsimonious arbitrage-free implied volatility parameterization with application to the valuation of volatility derivatives,'' presented at Global Derivatives \& Risk Management, Madrid, Spain, 2004.
+\bibitem{gj14} J. Gatheral and A. Jacquier, ``Arbitrage-free SVI volatility surfaces,'' \textit{Quant. Finance}, vol. 14, no. 1, pp. 59--71, 2014.
+\bibitem{heston93} S. L. Heston, ``A closed-form solution for options with stochastic volatility with applications to bond and currency options,'' \textit{Rev. Financ. Stud.}, vol. 6, no. 2, pp. 327--343, 1993.
+\bibitem{bates96} D. S. Bates, ``Jumps and stochastic volatility: Exchange rate processes implicit in Deutsche mark options,'' \textit{Rev. Financ. Stud.}, vol. 9, no. 1, pp. 69--107, 1996.
+\bibitem{dupire94} B. Dupire, ``Pricing with a smile,'' \textit{Risk}, vol. 7, no. 1, pp. 18--20, 1994.
+\bibitem{lewis01} A. L. Lewis, ``A simple option formula for general jump-diffusion and other exponential L\'evy processes,'' working paper, 2001.
+\bibitem{mn03} S. Mikhailov and U. N\"ogel, ``Heston's stochastic volatility model: Implementation, calibration and some extensions,'' \textit{Wilmott Mag.}, Jul. 2003.
 \end{thebibliography}
+
 \end{document}
