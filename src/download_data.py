@@ -82,6 +82,9 @@ def polymarket(days):
         out, raw = POLY / f"{d}.parquet", POLY / f"{d}.raw.tmp"
         if out.exists():
             continue
+        if p not in sha:                      # the dataset ends on 28 April 2026
+            print(f"{d}  not in the dataset, skipped", flush=True)
+            continue
         for attempt in range(4):
             h = hashlib.sha256()
             try:

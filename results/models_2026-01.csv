@@ -1,0 +1,8 @@
+kind,window,bet-hours,off simple formula,off Black-Scholes,outside realistic models,outside model-free limits,band width (pts),limit width (pts)
+dip,deadline,898.0000,0.6570,0.6325,0.0835,0.0000,2.4287,88.7355
+dip,month,4258.0000,0.3934,0.6008,0.2316,0.0002,0.7513,4.4863
+dip,week,1838.0000,0.4124,0.6132,0.2579,0.0000,1.5342,9.9568
+reach,deadline,891.0000,0.3535,0.1975,0.0673,0.0000,1.7593,94.6935
+reach,month,5216.0000,0.3046,0.4306,0.0543,0.0000,0.4816,4.3451
+reach,week,2203.0000,0.4040,0.4712,0.0840,0.0018,1.1113,7.4839
+all,all,15304.0000,0.3801,0.5040,0.1348,0.0003,0.9079,8.4960

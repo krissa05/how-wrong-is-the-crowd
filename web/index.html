@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=29">
 <script src="https://cdn.jsdelivr.net/npm/vega@5.30.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/vega-lite@5.21.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/vega-embed@6.26.0"></script>
@@ -55,10 +55,7 @@
         <p id="pageSub"></p>
       </div>
       <div class="top-r">
-        <div class="seg" role="group" aria-label="Month" id="monthSeg">
-          <button data-m="2026-03" aria-pressed="true">March <small>design</small></button>
-          <button data-m="2026-02" aria-pressed="false">February <small>holdout</small></button>
-        </div>
+        <label class="field" id="monthField">Months shown <select id="monthPick"><option value="all">All months together</option></select></label>
       </div>
     </header>
 
@@ -87,9 +84,15 @@
         <article class="card c3 answer-card">
           <h2>The answer</h2>
           <p>Studies call these bets mispriced against a textbook formula. Against what options actually allow,
-            <b>almost none of it can be proven</b>, and no trading rule profits after costs.</p>
+            <b>almost none of it can be proven</b>, and no trading rule earns a reliable profit after costs.</p>
           <div class="facts" id="facts"></div>
           <a class="btn" href="#/explore">Explore a bet</a>
+        </article>
+
+        <article class="card c12">
+          <div class="card-h"><div><h2 id="monthsTake">Month by month</h2>
+            <p class="sub">Share of bet-hours priced above (copper) or below (jade) all three realistic models, after costs. Only March was used to design the test. Click a month to open it.</p></div></div>
+          <div class="chart" id="months"></div>
         </article>
 
         <article class="card c12 guide-card">
@@ -162,9 +165,9 @@
           <p class="sub">Crowd minus the middle of the model range, in points.</p>
           <div class="chart" id="hist"></div></article>
         <article class="card c4"><h2 id="calTake">Did the chances come true?</h2>
-          <p class="sub">Settled bets: price against how often they happened. On the dashed line, prices were exactly right.</p>
+          <p class="sub">Each settled bet counts once per price level, at its first price there. On the dashed line, prices were exactly right.</p>
           <div class="chart" id="calibration"></div></article>
-        <article class="card c4"><h2>What widens the textbook gap</h2>
+        <article class="card c4"><h2>What widens the gap to the models</h2>
           <p class="sub">Effect of each factor, in points, with 95% intervals. Crossing zero = no clear effect.</p>
           <div class="chart" id="drivers"></div></article>
       </div>
@@ -175,10 +178,10 @@
       data-sub="Each rule trades one hour after the signal, pays the spread and holds the bet to the end.">
       <div class="bento">
         <article class="card c7"><h2 id="tradeTake">No trading rule earns a profit you can tell apart from zero</h2>
-          <p class="sub">Average profit per $1 bet, in cents, with 95% intervals.</p>
+          <p class="sub">Average profit per $1 bet, in cents, with 95% intervals. The number of trades is in brackets.</p>
           <div class="chart" id="trading"></div></article>
         <article class="card c5"><h2>Who forecasts best?</h2>
-          <p class="sub">Brier score on settled bets. Lower is better; all sit within noise of each other.</p>
+          <p class="sub">Brier score on settled bets. Lower is better. Over all months together, the differences are within noise.</p>
           <div class="chart" id="brier"></div></article>
         <article class="card c7"><h2>How well each model fits the options</h2>
           <p class="sub">Typical miss against option prices each hour, in volatility points. Bar = median hour, tick = worst 10%.</p>
@@ -232,14 +235,14 @@
       <div class="bento">
         <article class="card c8"><h2>The pipeline</h2>
           <ol class="steps">
-            <li><b>Collect</b><span>2.2 million Polymarket bet records, 419,000 Deribit option trades, minute-by-minute Binance prices.</span></li>
-            <li><b>Read the bets</b><span>Names like “dip to 62k, March 16–22” become exact contracts. 3,802 of 3,802 winners match.</span></li>
+            <li><b>Collect</b><span>9.3 million Polymarket bet records, 3.3 million Deribit option trades, minute-by-minute Binance prices.</span></li>
+            <li><b>Read the bets</b><span>Names like “dip to 62k, March 16–22” become exact contracts. 13,759 of 13,764 winners match.</span></li>
             <li><b>Model-free limits</b><span>Brown–Hobson–Rogers hedges: the cheapest portfolio that always pays at least the bet.</span></li>
-            <li><b>Option surface</b><span>An arbitrage-checked SVI curve every hour. Misses next hour’s trades by 0.68 vol points.</span></li>
+            <li><b>Option surface</b><span>An arbitrage-checked SVI curve every hour. Typical miss on the next hour’s trades: 0.64 vol points.</span></li>
             <li><b>Compare</b><span>Each bet-hour against the formula and the limits, after spread, option costs and locked cash.</span></li>
             <li><b>Realistic models</b><span>Heston, Bates and local volatility fitted hourly; 32,768 simulated paths per bet.</span></li>
             <li><b>Statistics</b><span>Block-bootstrap intervals over days, Brier scores, regression and a trading test.</span></li>
-            <li><b>Holdout</b><span>Built on March, then run once, unchanged, on February. The answer held.</span></li>
+            <li><b>Holdout</b><span>Built on March, then run unchanged on seven other months. Almost nothing was provable in any of them.</span></li>
           </ol>
         </article>
         <article class="card c4"><h2>Words used here</h2>
@@ -261,6 +264,6 @@
   </main>
 </div>
 
-<script src="app.js?v=23"></script>
+<script src="app.js?v=29"></script>
 </body>
 </html>

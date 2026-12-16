@@ -203,7 +203,10 @@ def show(title, t, n=None, pct=()):
 
 
 def run(path):
-    d = judge(pd.read_parquet(path))
+    return run_frame(judge(pd.read_parquet(path)))
+
+
+def run_frame(d):
     results = {}
     h = headline(d)
     show("1. Headline numbers, with 95% intervals", h, len(d),
@@ -227,22 +230,38 @@ def run(path):
     return results
 
 
-def pooled_trading(paths):
-    """The trading test on several months together; the months must be next to each other."""
-    found = {}
-    for path in paths:
-        d = judge(pd.read_parquet(path))
-        for name, s in signals(d).items():
-            found.setdefault(name, []).append(trades(d, s))
-    for name, parts in found.items():
-        res, n = trading(pd.concat(parts, ignore_index=True))
-        show(f"4. Trading '{name}', all months together", res, n,
-             pct=["share of trades that paid out", "profit per dollar of cash locked"])
+MONTHS = ["2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04"]
+
+
+def month_path(m):
+    return ROOT / "data" / ("realistic.parquet" if m == "2026-03" else f"realistic_{m}.parquet")
+
+
+def months_ready():
+    return [m for m in MONTHS if month_path(m).exists()]
+
+
+def pooled_frame(months):
+    """Judged bet-hours of several months together, each counted once."""
+    d = pd.concat([judge(pd.read_parquet(month_path(m))).assign(month=m) for m in months], ignore_index=True)
+    # the first hours of a month can appear in both files
+    return d.drop_duplicates(["condition_id", "H"]).reset_index(drop=True)
+
+
+def pooled(months, name):
+    """Every statistic on several consecutive months at once; the day-block bootstrap runs across them."""
+    d = pooled_frame(months)
+    print(f"\n==== {name}: {', '.join(months)} ====")
+    results = run_frame(d)
+    out = pd.concat(results, names=["section", "number"])
+    out.to_csv(ROOT / "results" / f"statistics_{name}.csv", float_format="%.5f")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["pool"]:                 # python src/stats.py pool: February and March together
-        pooled_trading([ROOT / "data" / "realistic_2026-02.parquet", ROOT / "data" / "realistic.parquet"])
+    if sys.argv[1:] == ["pool"]:                 # python src/stats.py pool: all months, and the holdout months alone
+        have = months_ready()
+        pooled(have, "all")
+        pooled([m for m in have if m != "2026-03"], "holdout")
         sys.exit()
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else data("realistic")
     results = run(path)

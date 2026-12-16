@@ -11,3 +11,4 @@ prof
 paper/*.aux
 paper/*.log
 paper/*.out
+logs/

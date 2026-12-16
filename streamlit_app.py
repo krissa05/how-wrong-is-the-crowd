@@ -12,7 +12,6 @@ import streamlit as st
 DATA = Path(__file__).parent / "app_data"
 REPO = "https://github.com/krissa05/how-wrong-is-the-crowd"
 BLUE, ORANGE, GREY = "#3F7FD9", "#D1603D", "#8A8A8A"
-MONTHS = {"2026-03": "March 2026 (design month)", "2026-02": "February 2026 (holdout)"}
 WINDOWS = {"day": "Day", "week": "Week", "month": "Month", "deadline": "Long-dated"}
 
 st.set_page_config(page_title="How wrong is the crowd?", layout="wide")
@@ -27,6 +26,8 @@ def load():
 
 
 hours, bets, summary = load()
+POOLS = {"all": "All months together", "holdout": "All holdout months"}
+MONTHS = {m: f"{pd.Timestamp(m):%B %Y}" + (" (design month)" if m == "2026-03" else "") for m in sorted(set(summary) - set(POOLS))}
 
 # --- The answer, first ------------------------------------------------------
 
@@ -37,7 +38,7 @@ st.markdown(
     "what **Bitcoin options** imply, every hour.")
 st.markdown("#### Almost none of the reported mispricing can be proven. Most of it could just be the formula being wrong.")
 
-month = st.radio("Month", list(MONTHS), format_func=MONTHS.get, horizontal=True)
+month = st.selectbox("Months shown", [*POOLS, *MONTHS], format_func={**POOLS, **MONTHS}.get)
 s = summary[month]
 iv = s["intervals"]
 
@@ -69,15 +70,18 @@ st.caption(f"{s['bet_hours']:,} bet-hours across {s['bets']} bets. Intervals: mo
 
 st.divider()
 st.subheader("Look at one bet")
-b = bets[bets.month == month]
-f1, f2 = st.columns([1, 3])
+f0, f1, f2 = st.columns([1.3, 1, 3])
+options = list(MONTHS) if month in POOLS else [month]
+bet_month = f0.selectbox("Month of the bet", options, format_func=MONTHS.get,
+                         index=options.index("2026-03") if "2026-03" in options else 0)
+b = bets[bets.month == bet_month]
 windows = [w for w in WINDOWS if w in set(b.window)]
 window = f1.selectbox("Length", windows, format_func=WINDOWS.get, index=windows.index("month") if "month" in windows else 0)
 b = b[b.window == window].sort_values(["kind", "level"])
 default = int(b.reset_index(drop=True).outside_models.idxmax())
 pick = f2.selectbox("Bet", b.condition_id, index=default, format_func=dict(zip(b.condition_id, b.title)).get)
 bet = b.set_index("condition_id").loc[pick]
-h = hours[(hours.month == month) & (hours.condition_id == pick)].sort_values("H")
+h = hours[(hours.month == bet_month) & (hours.condition_id == pick)].sort_values("H")
 h = h.assign(**{c: 100 * h[c] for c in ["market", "lower", "upper", "band_low", "band_high", "simple"]})
 
 swatch = ("<span style='display:inline-block;width:14px;height:10px;background:{};opacity:{};"
@@ -140,10 +144,10 @@ st.markdown("""
   as much as the bet, and another that never pays more. If a bet costs more than the first or less than the second,
   that is free money, whatever model is right. Prices almost never leave this band once trading costs are counted.
 - **Realistic models (dark band).** Heston, Bates and local volatility, each fitted to the same options every hour.
-  Prices outside this band are mispriced only if you trust these models. They are, about one hour in nine in March,
-  and almost always priced *too high*.
+  Prices outside this band are mispriced only if you trust these models. How often that happens, and whether prices
+  are too high or too low, changes from month to month.
 - **Can you make money?** Trading one hour later and paying the spread, no rule earns a profit that can be told apart
-  from zero, in March, February or both together.
+  from zero over all months together.
 """)
 st.caption(f"[Code, method and the full write-up]({REPO}). Data: Polymarket trades via the TimeSeventeen/Polymarket-v1 "
            "dataset (CC-BY 4.0), Deribit option trades, Binance prices. Not investment advice.")

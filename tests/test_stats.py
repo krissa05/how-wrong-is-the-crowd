@@ -84,3 +84,35 @@ def test_forecast_uses_the_last_price_before_the_horizon():
     assert len(f) == 1 and f.market.iloc[0] == 0.2           # 6 days before: last one at least 5 days out
     d["H"] = [end - pd.Timedelta("9D"), end - pd.Timedelta("8D"), end - pd.Timedelta("1D")]
     assert forecasts(d).empty                                # 8 days before is more than 1.5 x 5 days: stale
+
+
+def test_pooled_frame_counts_shared_hours_once(tmp_path, monkeypatch):
+    import stats
+    a = pd.DataFrame({"condition_id": ["a", "a"], "H": [DAY0, DAY0 + pd.Timedelta("1h")], "market": [0.1, 0.2]})
+    b = pd.DataFrame({"condition_id": ["a", "b"], "H": [DAY0 + pd.Timedelta("1h")] * 2, "market": [0.2, 0.3]})
+    a.to_parquet(tmp_path / "2026-02.parquet")
+    b.to_parquet(tmp_path / "2026-03.parquet")
+    monkeypatch.setattr(stats, "judge", lambda d: d)
+    monkeypatch.setattr(stats, "month_path", lambda m: tmp_path / f"{m}.parquet")
+    d = stats.pooled_frame(["2026-02", "2026-03"])
+    assert len(d) == 3 and d.index.is_unique
+    assert list(d.month) == ["2026-02", "2026-02", "2026-03"]
+
+
+def test_bet_titles_use_new_york_dates():
+    from export_app_data import title
+    r = pd.Series({"kind": "dip", "level": 67000.0, "window": "day", "end": pd.Timestamp("2026-03-27 04:00", tz="UTC")})
+    assert title(r) == "Will Bitcoin dip to $67,000 on 26 Mar?"
+    r = pd.Series({"kind": "reach", "level": 2e5, "window": "deadline", "end": pd.Timestamp("2026-01-01 05:00", tz="UTC")})
+    assert title(r) == "Will Bitcoin reach $200,000 by 31 Dec 2025?"
+
+
+def test_hit_rate_does_not_favour_bets_that_end_early():
+    """A bet that pays out stops trading, so it has few hours; that must not give it more weight."""
+    from export_web import hit_rate
+    start = pd.Timestamp("2026-03-01", tz="UTC")
+    rows = [dict(condition_id="short", H=start, market=0.5, winner="Yes")]
+    rows += [dict(condition_id="long", H=start + pd.Timedelta(hours=h), market=0.5 + h / 1000, winner="No") for h in range(50)]
+    rows += [dict(condition_id="open", H=start, market=0.9, winner=None)]
+    price, happened, bets = hit_rate(pd.DataFrame(rows))
+    assert (price, happened, bets) == (0.5, 0.5, 2)

@@ -5,7 +5,7 @@
 hours_<month>.json   every bet-hour of every bet, as columns, for the bet explorer
 bets.json            one row per bet
 summary.json         headline numbers with 95% intervals (from app_data/)
-insights.json        the aggregate charts: ladder, breakdowns, daily trend, long shots, hit rates, model fits
+insights.json        for each month, for all months and for the holdout months, the aggregate charts: ladder, breakdowns, daily trend, long shots, hit rates, model fits
 """
 import json
 from pathlib import Path
@@ -13,12 +13,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from period import DESIGN
 from report_models import judge
+from stats import month_path, months_ready, pooled_frame, signals, trades
 
 ROOT = Path(__file__).resolve().parents[1]
 APP, OUT = ROOT / "app_data", ROOT / "web" / "json"
-SOURCES = {"2026-03": ("realistic.parquet", "calibration.parquet"),
-           "2026-02": ("realistic_2026-02.parquet", "calibration_2026-02.parquet")}
 COLS = ["market", "lower", "upper", "band_low", "band_high", "simple", "full"]
 PRICE_EDGES = [0, 2, 5, 10, 20, 35, 50, 65, 80, 90, 95, 98, 100.01]
 WINDOW_ORDER = ["day", "week", "month", "deadline"]
@@ -35,8 +35,19 @@ def verdicts(d):
 
 
 def lens_shares(g):
-    return {"off_simple": r(g.off_simple.mean()), "off_bs": r(g.off_black_scholes.mean()),
-            "outside_models": r(g.outside_models.mean()), "outside_limits": r(g.outside_limits.mean())}
+    return {"off_simple": r(g.off_simple.mean(), 6), "off_bs": r(g.off_black_scholes.mean(), 6),
+            "outside_models": r(g.outside_models.mean(), 6), "outside_limits": r(g.outside_limits.mean(), 6)}
+
+
+def hit_rate(g):
+    """Price against outcome for the settled bets in one price level: (average price, share that happened, bets).
+
+    Each bet counts once, at its first hour in the level. Averaging over hours would not be fair:
+    a bet that pays out stops trading at once, so its few hours would carry too much or too little weight."""
+    first = g[g.winner.isin(["Yes", "No"])].sort_values("H").groupby("condition_id").head(1)
+    if first.empty:
+        return None, None, 0
+    return float(first.market.mean()), float((first.winner == "Yes").mean()), len(first)
 
 
 def insights(d, calib):
@@ -46,6 +57,8 @@ def insights(d, calib):
     flagged = d[d.v != 0]
     out["direction"] = {"too_high": int((d.v > 0).sum()), "too_low": int((d.v < 0).sum()),
                         "inside": int((d.v == 0).sum())}
+
+    out["trades"] = {rule: len(trades(d, s)) for rule, s in signals(d).items()}
 
     groups = []
     for (kind, window), g in d.groupby(["kind", "window"]):
@@ -69,17 +82,15 @@ def insights(d, calib):
 
     # Long shots: by market price, how does the crowd compare with the models and with what happened?
     d["bucket"] = pd.cut(100 * d.market, PRICE_EDGES, right=False, labels=False)
-    weight = 1 / d.groupby("condition_id").H.transform("size")           # each bet counts once in hit rates
     shots = []
     for b, g in d.groupby("bucket"):
-        res = g[g.winner.isin(["Yes", "No"])]
-        w = weight[res.index]
+        price, happened, settled = hit_rate(g)
         shots.append({"lo": PRICE_EDGES[int(b)], "hi": min(100, PRICE_EDGES[int(b) + 1]),
                       "bet_hours": len(g), "market": r(100 * g.market.mean(), 2),
                       "models": r(100 * g.mid.mean(), 2), "textbook": r(100 * g.simple.mean(), 2),
                       "too_high": r((g.v > 0).mean()), "too_low": r((g.v < 0).mean()),
-                      "resolved_bets": int(res.condition_id.nunique()),
-                      "happened": r(((res.winner == "Yes") * w).sum() / w.sum()) if len(res) else None})
+                      "resolved_bets": settled, "first_price": r(None if price is None else 100 * price, 2),
+                      "happened": r(happened)})
     out["longshots"] = shots
 
     gap = (100 * (d.market - d.mid)).clip(-12, 12)
@@ -96,6 +107,11 @@ def insights(d, calib):
     return out, d
 
 
+def calibration(month):
+    p = month_path(month)
+    return p.with_name(p.name.replace("realistic", "calibration"))
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "summary.json").write_text((APP / "summary.json").read_text())
@@ -106,10 +122,17 @@ def main():
     (OUT / "bets.json").write_text(json.dumps(b.to_dict("records"), separators=(",", ":")))
 
     every = {}
-    for month, (name, cal) in SOURCES.items():
-        d = judge(pd.read_parquet(ROOT / "data" / name))
+    months = months_ready()
+    fits = {m: pd.read_parquet(calibration(m)) for m in months}
+    pools = {"all": months, "holdout": [m for m in months if m != DESIGN]}
+    for name, ms in pools.items():
+        d = pooled_frame(ms)
         d[["band_low", "band_high"]] = d[["band_low", "band_high"]].clip(0, 1)
-        every[month], d = insights(d, pd.read_parquet(ROOT / "data" / cal))
+        every[name], _ = insights(d, pd.concat([fits[m] for m in ms], ignore_index=True))
+    for month in months:
+        d = judge(pd.read_parquet(month_path(month)))
+        d[["band_low", "band_high"]] = d[["band_low", "band_high"]].clip(0, 1)
+        every[month], d = insights(d, fits[month])
         series = {}
         for cid, h in d.sort_values("H").groupby("condition_id"):
             series[cid] = {

@@ -23,7 +23,7 @@ plt.rcParams.update({
     "ytick.major.width": 0.6, "axes.edgecolor": INK, "axes.spines.top": False, "axes.spines.right": False,
     "savefig.bbox": "tight", "savefig.pad_inches": 0.02, "pdf.fonttype": 42,
 })
-MONTHS = [("2026-03", "March (design)"), ("2026-02", "February (holdout)")]
+MONTHS = [("2026-03", "March 2026 (design)"), ("holdout", "Holdout months")]       # the two samples compared
 
 
 def example_bet():
@@ -95,23 +95,33 @@ def longshots():
 
 
 def holdout():
+    """Every month on its own, the design month marked, with the holdout months pooled at the bottom."""
     s = json.loads((ROOT / "app_data" / "summary.json").read_text())
-    rows = [("Outside bounds", "headline | outside model-free limits"),
-            ("Outside model band", "headline | outside realistic models"),
-            ("Differs from BS", "headline | off Black-Scholes")]
-    fig, axes = plt.subplots(1, 3, figsize=(COL, 1.25), sharey=True)
-    for ax, (label, key) in zip(axes, rows):
-        for i, ((m, _), color, marker) in enumerate(zip(MONTHS, [BLUE, ORANGE], ["o", "s"])):
+    months = sorted(m for m in s if m not in ("all", "holdout"))
+    rows = months + ["holdout"]
+    names = [pd.Timestamp(m).strftime("%b. %Y") for m in months] + ["Holdout, pooled"]
+    panels = [("Outside bounds", "headline | outside model-free limits"),
+              ("Outside model band", "headline | outside realistic models"),
+              ("Too high, of those", "headline | share of band violations that are too high")]
+    fig, axes = plt.subplots(1, 3, figsize=(COL, 1.95), sharey=True)
+    for ax, (label, key) in zip(axes, panels):
+        for i, m in enumerate(rows):
+            color, marker = (BLUE, "o") if m == "2026-03" else (INK, "D") if m == "holdout" else (ORANGE, "s")
             est, lo, hi = (100 * v for v in s[m]["intervals"][key])
             ax.plot([lo, hi], [i, i], color=color, lw=1.1, solid_capstyle="butt")
-            ax.plot(est, i, marker, color=color, ms=3.6, mec=INK, mew=0.4)
+            ax.plot(est, i, marker, color=color, ms=3.4, mec=INK, mew=0.4)
+        ax.axhline(len(months) - 0.5, color=GREY, lw=0.5)
         ax.set_title(label, fontsize=7.5)
-        ax.set_xlim(left=0)
-        ax.set_ylim(-0.6, 1.6)
+        ax.set_ylim(len(rows) - 0.4, -0.6)
         ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(3))
-        ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=1 if ax is axes[0] else 0))
+        ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
         ax.grid(axis="x", color="#DDDDDD", lw=0.4)
-    axes[0].set_yticks([0, 1], ["Mar.", "Feb."])
+    axes[0].set_xlim(0, 5)
+    axes[1].set_xlim(left=0)
+    axes[2].set_xlim(0, 100)
+    axes[2].axvline(50, color=GREY, lw=0.6, ls=":")
+    axes[0].set_yticks(range(len(rows)), names)
+    fig.subplots_adjust(wspace=0.18)
     fig.savefig(OUT / "fig_holdout.pdf")
 
 

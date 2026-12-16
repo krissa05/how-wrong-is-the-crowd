@@ -106,7 +106,7 @@ if __name__ == "__main__":
     done = {r["time"] for r in reports}
     todo = [h for h in hours if h not in done]
     print(f"{len(d):,} bet-hours in {len(hours)} hours; {len(todo)} still to do", flush=True)
-    workers = max(1, min(os.cpu_count(), 5))                       # each worker needs ~0.5 GB
+    workers = int(os.environ.get("WORKERS", min(os.cpu_count(), 5)))   # each worker needs ~0.5 GB
     with Pool(workers, initializer=_start, initargs=(smiles, d)) as pool:
         for n, (p, r) in enumerate(pool.imap(_work, todo, chunksize=4), 1):
             prices.append(p)

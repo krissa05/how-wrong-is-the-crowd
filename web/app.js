@@ -1,9 +1,13 @@
 /* How wrong is the crowd? — dashboard logic.
    Data: json/summary.json, json/insights.json, json/bets.json, json/hours_<month>.json (made by src/export_web.py). */
 
-const MONTH_NAME = { "2026-03": "March 2026", "2026-02": "February 2026" };
+const DESIGN = "2026-03", POOLS = ["all", "holdout"];
+const monthName = m => m === "all" ? "all months" : m === "holdout" ? "the holdout months"
+  : new Date(m + "-15T00:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" });
+const monthShort = m => new Date(m + "-15T00:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "short", year: "2-digit" }).replace(" ", " ’");
+const monthList = () => Object.keys(S).filter(m => !POOLS.includes(m)).sort();
 const WINDOWS = { day: "Day", week: "Week", month: "Month", deadline: "Long-dated" };
-const state = { month: "2026-03", kind: "all", window: "month", bet: null, hover: null, calcKind: "reach" };
+const state = { pick: "all", month: "all", kind: "all", window: "month", bet: null, hover: null, calcKind: "reach" };
 let S, INS, BETS, HOURS = {};
 const $ = id => document.getElementById(id);
 
@@ -160,12 +164,12 @@ function guide() {
 }
 
 function facts() {
-  const a = S["2026-03"], b = S["2026-02"];
+  const a = S.all, n = monthList().length;
   $("facts").innerHTML = [
-    [(a.bets + b.bets).toLocaleString("en-US"), "Bitcoin bets"],
-    [(a.bet_hours + b.bet_hours).toLocaleString("en-US"), "bet-hours checked"],
-    ["419k", "option trades"],
-    ["2", "months, one held back"],
+    [a.bets.toLocaleString("en-US"), "Bitcoin bets"],
+    [a.bet_hours.toLocaleString("en-US"), "bet-hours checked"],
+    ["3.3m", "option trades"],
+    [n, `months, ${n - 1} held back`],
   ].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("");
 }
 
@@ -191,13 +195,13 @@ function ladder() {
     { test: "No model, options only", share: L.outside_limits, ci: iv("headline | outside model-free limits"), note: "provable" },
   ].map((r, k) => ({ ...r, k, lo: r.ci ? r.ci[1] : null, hi: r.ci ? r.ci[2] : null, label: pct(r.share), lx: Math.max(r.share, r.ci ? r.ci[2] : 0) }));
   $("ladderTake").textContent = `From ${pct(L.off_simple, 0)} “mispriced” to ${pct(L.outside_limits)}, as the assumptions fall away`;
-  const y = { field: "test", type: "nominal", sort: rows.map(r => r.test), title: null, axis: { labelFontSize: 12.5, labelColor: T.text, labelLimit: 180 } };
+  const y = { field: "test", type: "nominal", sort: rows.map(r => r.test), title: null, axis: { labelFontSize: 12.5, labelColor: T.text, labelLimit: 200, minExtent: 150 } };
   draw("ladder", {
     height: 230, data: { values: rows },
     encoding: { y },
     layer: [
       { mark: { type: "bar", cornerRadiusEnd: 4, height: 22 },
-        encoding: { x: { field: "share", type: "quantitative", axis: { format: "%", tickCount: 5 }, title: null, scale: { domain: [0, 0.6] } },
+        encoding: { x: { field: "share", type: "quantitative", axis: { format: "%", tickCount: 5 }, title: null, scale: { domain: [0, Math.max(0.6, ...rows.map(r => r.lx + 0.08))] } },
                     color: { condition: { test: "datum.k === 3", value: T.crowd }, value: T.opt },
                     tooltip: [{ field: "test", title: "Test" }, { field: "label", title: "Mispriced" }, { field: "note", title: "Means" }] } },
       { mark: { type: "rule", strokeWidth: 2, color: T.text, opacity: 0.55 }, encoding: { x: { field: "lo", type: "quantitative" }, x2: { field: "hi" } } },
@@ -232,6 +236,34 @@ function direction() {
     key.innerHTML = fl.map(r => `<span><i class="sw" style="background:${r.k === "Too high" ? T.crowd : r.k === "Too low" ? T.opt : T.cell};width:12px;height:12px;border-radius:3px"></i>${r.k}: ${pct(r.c / n)}</span>`).join("");
     $("direction").appendChild(key);
   });
+}
+
+// The share outside the models in every month, split by direction. Click a month to open it.
+function months() {
+  const ms = monthList(), rows = ms.flatMap(m => {
+    const d = INS[m].direction, n = d.too_high + d.too_low + d.inside, base = { m, label: monthShort(m), limits: pct(S[m].outside_limits), hours: n };
+    return [{ ...base, side: "Too high", s: d.too_high / n }, { ...base, side: "Too low", s: -d.too_low / n }];
+  });
+  const worst = Math.max(...ms.map(m => S[m].outside_limits));
+  const low = ms.filter(m => INS[m].direction.too_low > INS[m].direction.too_high);
+  $("monthsTake").textContent = `In every month, about ${pct(worst)} or less is provable. ` +
+    (low.length ? `But the direction changes: ${low.map(m => monthName(m).split(" ")[0]).join(" and ")} leaned too low` : "The crowd leans too high each time");
+  const x = { field: "label", type: "ordinal", sort: ms.map(monthShort), title: null, axis: { labelAngle: 0, labelColor: T.text, labelFontSize: 12.5, labelOverlap: false, labelExpr: "width < 480 ? slice(datum.label, 0, 3) : datum.label" } };
+  const top = Math.max(...rows.map(r => r.s)), bottom = Math.min(...rows.map(r => r.s));
+  draw("months", {
+    height: 220, data: { values: rows },
+    layer: [
+      { mark: { type: "bar", width: { band: 0.58 }, cornerRadius: 3, cursor: "pointer" },
+        encoding: { x, y: { field: "s", type: "quantitative", stack: null, title: "← too low · too high →", scale: { domain: [bottom - 0.04, top + 0.04], nice: false }, axis: { labelExpr: "format(abs(datum.value), '.0%')", tickCount: 6, titlePadding: 14, minExtent: 34 } },
+                    color: { field: "side", type: "nominal", scale: { domain: ["Too high", "Too low"], range: [T.crowd, T.opt] } },
+                    opacity: { condition: { test: `${POOLS.includes(state.month)} || datum.m === '${state.month}'`, value: 1 }, value: 0.4 },
+                    tooltip: [{ field: "label", title: "Month" }, { field: "side", title: "Crowd vs models" }, { field: "s", title: "Share of bet-hours", format: ".1%" },
+                              { field: "limits", title: "Provably mispriced" }, { field: "hours", title: "Bet-hours", format: "," }] } },
+      { mark: { type: "rule", color: T.muted }, encoding: { y: { datum: 0 } } },
+      { transform: [{ filter: "datum.side === 'Too high'" }], mark: { type: "text", dy: -8, fontWeight: 600 }, encoding: { x, y: { field: "s", type: "quantitative" }, text: { field: "s", format: ".0%" } } },
+      { transform: [{ filter: "datum.side === 'Too low'" }, { calculate: "-datum.s", as: "a" }], mark: { type: "text", dy: 10, fontWeight: 600 }, encoding: { x, y: { field: "s", type: "quantitative" }, text: { field: "a", format: ".0%" } } },
+    ],
+  }).then(view => view.addEventListener("click", (_, item) => { if (item && item.datum && item.datum.m) setMonth(item.datum.m); }));
 }
 
 // ---------- explorer ----------
@@ -397,7 +429,7 @@ function longshots() {
 function heatmap() {
   const G = INS[state.month].groups.map(g => ({ ...g, Kind: g.kind === "reach" ? "Reach" : "Dip", Length: WINDOWS[g.window], txt: pct(g.outside_models, 0) }));
   const top = G.slice().sort((a, b) => b.outside_models - a.outside_models)[0];
-  $("hmTake").textContent = `${top.Length} ${top.Kind.toLowerCase()} bets drift most: ${pct(top.outside_models, 0)} of hours outside the models`;
+  $("hmTake").textContent = `${{ day: "Daily", week: "Weekly", month: "Monthly", deadline: "Long-dated" }[top.window]} ${top.Kind.toLowerCase()} bets drift most: ${pct(top.outside_models, 0)} of hours outside the models`;
   draw("heatmap", {
     height: 200, data: { values: G },
     encoding: {
@@ -439,7 +471,7 @@ function daily() {
   const worst = D.slice().sort((a, b) => b.outside_models - a.outside_models)[0];
   $("dailyTake").textContent = `Mispricing comes in waves: the worst day, ${day(worst.t)}, had ${pct(worst.outside_models, 0)} of hours outside the models`;
   const x = { field: "t", type: "temporal", title: null, scale: { type: "utc", domain: [D[0].t - 43200e3, D[D.length - 1].t + 43200e3] },
-              axis: { labelExpr: "utcFormat(datum.value, '%d %b')", grid: false, tickCount: 8, labelAngle: 0 } };
+              axis: { labelExpr: `utcFormat(datum.value, '${D.length > 45 ? "%b" : "%d %b"}')`, grid: false, tickCount: 8, labelAngle: 0, labelFlush: false } };
   draw("daily", {
     height: 150, data: { values: st },
     mark: { type: "bar", width: { band: 0.8 } },
@@ -452,7 +484,7 @@ function daily() {
     encoding: { x: { ...x, timeUnit: "utcyearmonthdate" } },
     layer: [
       { mark: { type: "rule", color: T.opt, strokeWidth: 3, opacity: 0.45 }, encoding: { y: { field: "btc_low", type: "quantitative", scale: { zero: false }, title: null, axis: { format: "$,.0f", tickCount: 3 } }, y2: { field: "btc_high" } } },
-      { mark: { type: "line", color: T.opt, strokeWidth: 1.6, point: { size: 18, filled: true } },
+      { mark: { type: "line", color: T.opt, strokeWidth: 1.6, point: D.length > 45 ? false : { size: 18, filled: true } },
         encoding: { y: { field: "btc", type: "quantitative" }, tooltip: [{ field: "date", title: "Day" }, { field: "btc", title: "Close", format: "$,.0f" }, { field: "btc_low", title: "Low", format: "$,.0f" }, { field: "btc_high", title: "High", format: "$,.0f" }, { field: "vol", title: "Option volatility %" }] } },
     ],
   });
@@ -465,14 +497,14 @@ function calibration() {
     layer: [
       { data: { values: [{ a: 0 }, { a: 100 }] }, mark: { type: "line", strokeDash: [4, 4], color: T.ref }, encoding: { x: { field: "a", type: "quantitative" }, y: { field: "a", type: "quantitative" } } },
       { data: { values: L }, mark: { type: "circle", color: T.crowd, opacity: 0.9, stroke: T.panel, strokeWidth: 1.5 },
-        encoding: { x: { field: "market", type: "quantitative", title: "Crowd’s price (chance %)", scale: { domain: [0, 100] } },
+        encoding: { x: { field: "first_price", type: "quantitative", title: "Crowd’s price (chance %)", scale: { domain: [0, 100] } },
                     y: { field: "h", type: "quantitative", title: "How often it happened (%)", scale: { domain: [0, 100] } },
                     size: { field: "resolved_bets", type: "quantitative", scale: { range: [40, 500] } },
-                    tooltip: [{ field: "label", title: "Price level" }, { field: "market", title: "Crowd avg %", format: ".1f" }, { field: "h", title: "Happened %", format: ".1f" }, { field: "resolved_bets", title: "Settled bets" }] } },
+                    tooltip: [{ field: "label", title: "Price level" }, { field: "first_price", title: "Crowd avg %", format: ".1f" }, { field: "h", title: "Happened %", format: ".1f" }, { field: "resolved_bets", title: "Settled bets" }] } },
     ],
   });
   const r = INS[state.month].resolved;
-  $("calTake").textContent = `Did the crowd’s chances come true? ${r.happened} of ${r.bets} settled bets happened`;
+  $("calTake").textContent = `Did the crowd’s chances come true? ${r.happened} of ${r.bets.toLocaleString("en-US")} settled bets happened`;
 }
 
 function drivers() {
@@ -482,7 +514,7 @@ function drivers() {
     height: 210, data: { values: rows }, encoding: { y: { field: "label", type: "nominal", sort: null, title: null, axis: { labelColor: T.text, labelLimit: 230 } } },
     layer: [
       { mark: { type: "rule", color: T.muted, strokeDash: [3, 3] }, encoding: { x: { datum: 0 } } },
-      { mark: { type: "rule", strokeWidth: 2.5 }, encoding: { x: { field: "lo", type: "quantitative", title: "Change in gap (points)" }, x2: { field: "hi" }, color: { condition: { test: "datum.sig", value: T.opt }, value: T.ref } } },
+      { mark: { type: "rule", strokeWidth: 2.5 }, encoding: { x: { field: "lo", type: "quantitative", title: "Change (points)" }, x2: { field: "hi" }, color: { condition: { test: "datum.sig", value: T.opt }, value: T.ref } } },
       { mark: { type: "point", filled: true, size: 110 }, encoding: { x: { field: "e", type: "quantitative" }, color: { condition: { test: "datum.sig", value: T.opt }, value: T.ref },
         tooltip: [{ field: "label", title: "Factor" }, { field: "e", title: "Effect (pts)", format: "+.2f" }, { field: "lo", title: "95% low", format: "+.2f" }, { field: "hi", title: "95% high", format: "+.2f" }] } },
     ],
@@ -494,11 +526,12 @@ function trading() {
   const rules = [["outside realistic models", "Trade when outside the models"], ["outside model-free limits", "Trade when outside the limits"], ["off simple formula", "Trade when off the textbook"]];
   const rows = rules.map(([k, label]) => {
     const [e, lo, hi] = iv(`trading: ${k} | profit per trade (cents per $1 bet)`), w = iv(`trading: ${k} | share of trades that paid out`);
-    return { label, e, lo, hi, win: w[0], txt: (e > 0 ? "+" : "") + e.toFixed(1) + "¢" };
+    const n = INS[state.month].trades[k];
+    return { k, label: `${label} (${n.toLocaleString("en-US")})`, rule: label, n, e, lo, hi, win: w[0], txt: (e > 0 ? "+" : "") + e.toFixed(1) + "¢" };
   });
-  const win = rows.find(r => r.lo > 0);
+  const win = rows.find(r => r.lo > 0 && r.n >= 30);          // a handful of trades proves nothing
   $("tradeTake").textContent = win
-    ? `“${win.label}” looks profitable this month, but on only a handful of trades. Pooled with the other month, its interval includes zero`
+    ? `“${win.rule}” looks profitable here` + (S.all.intervals[`trading: ${win.k} | profit per trade (cents per $1 bet)`][1] <= 0 ? ", but over all months its interval includes zero" : "")
     : "No trading rule earns a profit you can tell apart from zero";
   draw("trading", {
     height: 200, data: { values: rows }, encoding: { y: { field: "label", type: "nominal", sort: null, title: null, axis: { labelColor: T.text, labelLimit: 240, labelFontSize: 12.5 } } },
@@ -506,7 +539,7 @@ function trading() {
       { mark: { type: "rule", color: T.muted, strokeDash: [3, 3] }, encoding: { x: { datum: 0 } } },
       { mark: { type: "rule", strokeWidth: 3, color: T.opt, opacity: 0.6 }, encoding: { x: { field: "lo", type: "quantitative", title: "Profit per $1 bet (cents)" }, x2: { field: "hi" } } },
       { mark: { type: "point", filled: true, size: 160, color: T.crowd },
-        encoding: { x: { field: "e", type: "quantitative" }, tooltip: [{ field: "label", title: "Rule" }, { field: "txt", title: "Average profit" }, { field: "lo", title: "95% low", format: "+.1f" }, { field: "hi", title: "95% high", format: "+.1f" }, { field: "win", title: "Trades that paid out", format: ".0%" }] } },
+        encoding: { x: { field: "e", type: "quantitative" }, tooltip: [{ field: "rule", title: "Rule" }, { field: "n", title: "Trades", format: "," }, { field: "txt", title: "Average profit" }, { field: "lo", title: "95% low", format: "+.1f" }, { field: "hi", title: "95% high", format: "+.1f" }, { field: "win", title: "Trades that paid out", format: ".0%" }] } },
       { mark: { type: "text", dy: -14, fontWeight: 600 }, encoding: { x: { field: "e", type: "quantitative" }, text: { field: "txt" } } },
     ],
   });
@@ -618,7 +651,7 @@ function calc() {
 
 // ---------- wiring: one screen at a time ----------
 const VIEWS = {
-  overview: () => { stats(); ladder(); direction(); },
+  overview: () => { stats(); ladder(); direction(); months(); },
   explore: async () => { fillWindows(); fillBets(state.betMonth === state.month); state.betMonth = state.month; await chips(); await drawBet(); },
   patterns: () => { longshots(); heatmap(); hist(); daily(); calibration(); drivers(); },
   profit: () => { trading(); brier(); fit(); sanity(); },
@@ -633,25 +666,37 @@ function paint() {
   painted[current] = key;
   return VIEWS[current]();
 }
-function show(view) {
+// A single bet belongs to one month, so the explorer shows March until a month is picked.
+function useMonth() {
+  const pooled = POOLS.includes(state.pick);
+  state.month = current === "explore" && pooled ? DESIGN : state.pick;
+  $("monthPick").value = state.month;
+  $("monthPick").querySelectorAll("option").forEach(o => (o.disabled = current === "explore" && POOLS.includes(o.value)));
+}
+function setMonth(m) { state.pick = m; show(current, true); }
+function fillMonths() {
+  const ms = monthList();
+  $("monthPick").innerHTML = `<option value="all">All ${ms.length} months together</option><option value="holdout">The ${ms.length - 1} holdout months</option><optgroup label="One month">` +
+    ms.map(m => `<option value="${m}">${monthName(m)}${m === DESIGN ? " (design)" : ""}</option>`).join("") + "</optgroup>";
+}
+function show(view, stay) {
   if (!VIEWS[view]) view = "overview";
   current = view;
+  useMonth();
   document.querySelectorAll(".view").forEach(v => (v.hidden = v.dataset.view !== view));
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.view === view));
   const sec = document.querySelector(`.view[data-view="${view}"]`);
   $("pageTitle").textContent = sec.dataset.title;
-  $("pageSub").textContent = sec.dataset.sub + (view === "method" || view === "calc" ? "" : ` Showing ${MONTH_NAME[state.month]}${state.month === "2026-02" ? " (held-out month)" : ""}.`);
-  window.scrollTo({ top: 0 });
+  $("pageSub").textContent = sec.dataset.sub + (view === "method" || view === "calc" ? "" : ` Showing ${monthName(state.month)}${state.month === DESIGN ? ", the design month" : ""}.`);
+  $("monthField").hidden = view === "method" || view === "calc";
+  if (!stay) window.scrollTo({ top: 0 });
   if (S) paint();
 }
 const route = () => show((location.hash.match(/^#\/(\w+)/) || [])[1]);
 window.addEventListener("hashchange", route);
 function themeLabel() { $("themeLbl").textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode"; }
 
-$("monthSeg").addEventListener("click", e => {
-  const m = e.target.closest("button")?.dataset.m; if (!m || m === state.month) return;
-  state.month = m; document.querySelectorAll("#monthSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); show(current);
-});
+$("monthPick").addEventListener("change", e => setMonth(e.target.value));
 $("themeBtn").addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next; localStorage.setItem("theme", next); themeLabel();
@@ -672,7 +717,7 @@ themeLabel();
 route();
 (async () => {
   [S, INS, BETS] = await Promise.all([getJSON("json/summary.json"), getJSON("json/insights.json"), getJSON("json/bets.json")]);
-  facts(); guide();
+  fillMonths(); useMonth(); facts(); guide();
   await paint();
   await hero();
 })().catch(err => { console.error(err); $("demo").innerHTML = `<p>Could not load the data (${err.message}). Reload the page to try again.</p>`; });

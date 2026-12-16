@@ -228,6 +228,9 @@ b, strong { font-weight: 600; }
 /* ---------- explorer ---------- */
 .filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; padding: 16px 20px; }
 .field { display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+.field[hidden] { display: none; }
+.top .field { min-width: 230px; }
+#months svg { cursor: pointer; }
 .field.grow { flex: 1 1 320px; }
 select {
   font: 500 0.92rem "Plus Jakarta Sans", sans-serif; color: var(--text); background: var(--panel-2);
