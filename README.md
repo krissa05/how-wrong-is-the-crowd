@@ -31,6 +31,18 @@ A bet-hour is one bet in one hour with at least three orders. Each uses only dat
 
 **The answer depends on what you are willing to assume.** With no pricing model, almost nothing is provably mispriced. If you trust that the coin moves like one of three standard models (Heston, Bates or local volatility, each fitted to the same option prices every hour), about one bet-hour in six is mispriced on Bitcoin and one in seven on Ethereum.
 
+**The costs matter, so they were also measured.** The main table charges half the Polymarket spread, 1 cent to trade the hedge, and 4% a year on cash locked until settlement. With no costs at all, 19.3% of Bitcoin holdout bet-hours sit outside the limits. Replacing the assumed 1 cent with a hedge cost measured from 4.1 million Deribit option trades (each trade's price against Deribit's mark price, the exchange fee, and the futures fee if the level is touched) gives:
+
+| Share outside the limits | Bitcoin, holdout months | Ethereum |
+|---|---|---|
+| No costs | 19.3% | 10.1% |
+| Spread only | 15.6% | 5.4% |
+| Assumed costs (main table) | 0.17% | 0.32% |
+| **Measured hedge cost** | **1.25%** (0.67% to 2.05%) | **0.37%** (0.21% to 0.56%) |
+| Measured hedge cost, no charge for locked cash | 6.1% | 0.48% |
+
+The hedge itself is cheap, about 0.3 cents per $1 at the median. The charge for locked cash does the most work, because many bets run for months. Under every combination tested that charges for both, at most 1.3% of Bitcoin bet-hours are outside the limits, against 16.4% outside the models. Scripts: `src/sensitivity.py` and `src/hedge_cost.py`.
+
 **Price jumps don't change the Bitcoin result.** The usual lower limit assumes the price can't jump over the bet's level. A second, weaker lower limit drops that assumption (see Method). Every Bitcoin violation is above the upper limit, which never needed it. On Ethereum about half the violations are below the lower limit, mostly in long-dated dip bets, and 0.09% of bet-hours stay below the jump-proof one, all of them in October and November 2025.
 
 ## Month by month
@@ -76,7 +88,7 @@ Each rule trades one hour after the signal, pays half the spread and holds to se
 
 **Bitcoin: no.** No rule earns a profit that can be told apart from zero. Single months mislead: trading outside the limits won all 9 of its trades in February, then faded to +0.8¢ over the seven holdout months. Trading against the models made +21.6¢ per $1 in November, when Bitcoin fell sharply, and lost 8.0¢ in December.
 
-**Ethereum: maybe.** Trading against the model band made +4.7¢ per $1, and it was positive in all eight months. But that's one hit out of six tests, which happens by luck about one time in four. The test also ignores order-book depth, and Ethereum bets trade less (a median of 6 orders an hour, against 8 for Bitcoin). It's a lead to check on later months, not a finding.
+**Ethereum: maybe.** Trading against the model band made +4.7¢ per $1, and it was positive in all eight months. Six rules were tested, so the p-value is corrected for that, resampling all six on the same days to keep their dependence. The raw p-value of 0.004 becomes 0.025 with the Holm correction and 0.048 with the Romano–Wolf step-down (`src/multiple_testing.py`). It survives, but only just. The test also ignores order-book depth, and Ethereum bets trade less (a median of 6 orders an hour, against 8 for Bitcoin). It's a lead to check on later months, not a finding.
 
 ## How the intervals are built
 
@@ -87,7 +99,7 @@ All the bets on one coin ride on the same price path, so bet-hours on the same d
 - Two coins, over eight months in which both mostly fell.
 - The first Bitcoin holdout month was February. The other six were added after I had seen February's result, though nothing was tuned. No Ethereum month was looked at before the method was fixed.
 - April data ends on 28 April, and Bitcoin day bets exist only in March and April.
-- Trading costs are estimates. The jump-proof lower limit is weaker than the usual one and needs an option expiry inside the bet's window.
+- Trading costs are estimates. The measured hedge cost uses trade prices against Deribit's mark price, so it ignores order-book depth, on Deribit and on Polymarket. The jump-proof lower limit is weaker than the usual one and needs an option expiry inside the bet's window.
 - No option expires inside a one-day window, so day bets have only an upper limit.
 
 ## Method

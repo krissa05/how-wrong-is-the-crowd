@@ -562,7 +562,7 @@ function trading() {
   const win = rows.find(r => r.lo > 0 && r.n >= 30);          // a handful of trades proves nothing
   $("tradeTake").textContent = win
     ? `“${win.rule}” looks profitable here` + (S.all.intervals[`trading: ${win.k} | profit per trade (cents per $1 bet)`][1] <= 0 ? ", but over all months its interval includes zero"
-      : ". With six rules tested across two coins, one such result can be luck, so treat it as a lead")
+      : ". It survives a correction for testing six rules (adjusted p = 0.048), but only just, so treat it as a lead")
     : "No trading rule earns a profit you can tell apart from zero";
   draw("trading", {
     height: 200, data: { values: rows }, encoding: { y: { field: "label", type: "nominal", sort: null, title: null, axis: { labelColor: T.text, labelLimit: 240, labelFontSize: 12.5 } } },
