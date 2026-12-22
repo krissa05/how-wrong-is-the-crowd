@@ -1,0 +1,7 @@
+coin,rule,trades,cents_per_trade,low,high,p_raw,p_holm,p_romano_wolf
+Bitcoin,outside realistic models,593,3.4026,-0.8907,8.5104,0.1286,0.6430,0.5059
+Bitcoin,outside model-free limits,64,0.7511,-5.6505,6.0590,0.8040,1.0000,0.9832
+Bitcoin,off simple formula,734,-0.4596,-4.3495,2.9636,0.7860,1.0000,0.9832
+Ethereum,outside realistic models,625,4.7476,1.4050,8.3439,0.0042,0.0252,0.0484
+Ethereum,outside model-free limits,71,-2.3591,-13.6603,7.1153,0.7388,1.0000,0.9814
+Ethereum,off simple formula,775,0.3914,-2.2012,3.0404,0.7602,1.0000,0.9832
