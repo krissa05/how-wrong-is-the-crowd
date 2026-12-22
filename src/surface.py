@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow.parquet as pq
 from scipy.optimize import least_squares
 from scipy.special import ndtr
 
@@ -120,8 +121,15 @@ def load_trades():
     files = [f for f in daily_files("deribit", deribit_days()) if f.exists()]
     if not files:
         sys.exit("No data found. Run: python src/download_data.py deribit")
+    return prepare(pd.concat([read_day(f) for f in files], ignore_index=True))
+
+
+def read_day(f):
+    """One day of option trades. A day with no block or combo trades has no column for them."""
     cols = ["timestamp", "price", "iv", "instrument_name", "index_price", "block_trade_id", "combo_id"]
-    return prepare(pd.concat([pd.read_parquet(f, columns=cols) for f in files], ignore_index=True))
+    have = pq.read_schema(f).names
+    day = pd.read_parquet(f, columns=[c for c in cols if c in have])
+    return day.reindex(columns=cols)
 
 
 # --- One hour's surface -----------------------------------------------------

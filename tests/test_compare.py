@@ -71,3 +71,15 @@ def test_cost_follows_the_direction_of_the_trade():
     below = directional_cost(d, pd.Series([0.5, 0.5]))
     assert above.iloc[0] == pytest.approx(0.001 + OPTION_COST + FUNDING_RATE * 0.98)
     assert below.iloc[0] == pytest.approx(0.001 + OPTION_COST + FUNDING_RATE * 0.02)
+
+
+@pytest.mark.parametrize("kind,B", [("reach", 78000.0), ("dip", 63000.0)])
+def test_jump_proof_lower_limit_is_the_best_digital_and_below_the_no_jump_limit(kind, B):
+    from jump_bound import jump_lower
+    end = NOW + pd.Timedelta(days=7)
+    smiles = [flat_smile(3), flat_smile(7), flat_smile(14)]
+    p = price_touch(kind, 70000.0, B, 7 / 365, end, smiles)
+    j = jump_lower(kind, 70000.0, B, end, smiles)
+    digital = smiles[1].above(B) if kind == "reach" else 1 - smiles[1].above(B)
+    assert j == pytest.approx(digital)            # the latest expiry before the end is the dearest digital here
+    assert 0 < j < p["lower"]                     # dropping the no-jump assumption loosens the limit

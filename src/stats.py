@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 from report_models import MODELS, judge
-from period import data, result
+from period import DESIGN, SUFFIX, data, result
 
 ROOT = Path(__file__).resolve().parents[1]
 BLOCK_DAYS = 7
@@ -233,17 +233,17 @@ def run_frame(d):
 MONTHS = ["2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04"]
 
 
-def month_path(m):
-    return ROOT / "data" / ("realistic.parquet" if m == "2026-03" else f"realistic_{m}.parquet")
+def month_path(m, suffix=SUFFIX):
+    return ROOT / "data" / (f"realistic{suffix}.parquet" if m == DESIGN else f"realistic_{m}{suffix}.parquet")
 
 
-def months_ready():
-    return [m for m in MONTHS if month_path(m).exists()]
+def months_ready(suffix=SUFFIX):
+    return [m for m in MONTHS if month_path(m, suffix).exists()]
 
 
-def pooled_frame(months):
+def pooled_frame(months, suffix=SUFFIX):
     """Judged bet-hours of several months together, each counted once."""
-    d = pd.concat([judge(pd.read_parquet(month_path(m))).assign(month=m) for m in months], ignore_index=True)
+    d = pd.concat([judge(pd.read_parquet(month_path(m, suffix))).assign(month=m) for m in months], ignore_index=True)
     # the first hours of a month can appear in both files
     return d.drop_duplicates(["condition_id", "H"]).reset_index(drop=True)
 
@@ -254,14 +254,15 @@ def pooled(months, name):
     print(f"\n==== {name}: {', '.join(months)} ====")
     results = run_frame(d)
     out = pd.concat(results, names=["section", "number"])
-    out.to_csv(ROOT / "results" / f"statistics_{name}.csv", float_format="%.5f")
+    out.to_csv(ROOT / "results" / f"statistics_{name}{SUFFIX}.csv", float_format="%.5f")
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["pool"]:                 # python src/stats.py pool: all months, and the holdout months alone
         have = months_ready()
         pooled(have, "all")
-        pooled([m for m in have if m != "2026-03"], "holdout")
+        if SUFFIX == "":                         # for Ethereum every month is a holdout month
+            pooled([m for m in have if m != DESIGN], "holdout")
         sys.exit()
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else data("realistic")
     results = run(path)

@@ -1,4 +1,4 @@
-"""Check the parsed contracts against what Bitcoin actually did.
+"""Check the parsed contracts against what the coin actually did.
 
     python src/validate_contracts.py
 
@@ -18,19 +18,19 @@ import pandas as pd
 from download_data import get_json, save
 
 ROOT = Path(__file__).resolve().parents[1]
-from period import FIRST as _F, NEXT as _N, data
+from period import BINANCE, FIRST as _F, NEXT as _N, candles_path, data
 
 FIRST = dt.datetime(_F.year, _F.month, _F.day, tzinfo=dt.timezone.utc) - dt.timedelta(days=7)
 LAST = dt.datetime(_N.year, _N.month, _N.day, tzinfo=dt.timezone.utc) + dt.timedelta(days=5, hours=12)
 
 
 def candles():
-    path = data("binance/btcusdt_1m")
+    path = candles_path()
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         rows, t = [], int(FIRST.timestamp() * 1000)
         while t < LAST.timestamp() * 1000:
-            rows += get_json("https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m"
+            rows += get_json(f"https://data-api.binance.vision/api/v3/klines?symbol={BINANCE}&interval=1m"
                              f"&startTime={t}&limit=1000")
             t = rows[-1][0] + 60_000
         df = pd.DataFrame([r[:5] for r in rows], columns=["time", "open", "high", "low", "close"])

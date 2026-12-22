@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Optional
 from zoneinfo import ZoneInfo
 
-from period import daily_files, data, polymarket_days
+from period import SLUG, daily_files, data, polymarket_days
 
 ROOT = Path(__file__).resolve().parents[1]
 NEW_YORK, UTC = ZoneInfo("America/New_York"), dt.timezone.utc
@@ -24,13 +24,15 @@ YEAR = r"(?:-(20\d\d))?"
 LEVEL = r"(\d+(?:pt\d+)?)([km]?)"
 JUNK = r"(?:-\d{3}|-[a-z0-9]{4})*"          # random endings such as -674-923 or -jy3n
 
-TOUCH = re.compile(rf"will-bitcoin-(reach|dip-to)-{LEVEL}-(.+)")
-ABOVE = re.compile(rf"bitcoin-above-{LEVEL}-on-{MONTH}-(\d\d?){YEAR}(?:-(?:at-)?(\d\d?)(am|pm)-et)?{JUNK}")
+COINS = "(?:bitcoin|ethereum)"
+TOUCH = re.compile(rf"will-{COINS}-(reach|dip-to)-{LEVEL}-(.+)")
+ABOVE = re.compile(rf"{COINS}-above-{LEVEL}-on-{MONTH}-(\d\d?){YEAR}(?:-(?:at-)?(\d\d?)(am|pm)-et)?{JUNK}")
 WINDOWS = {
     "month": re.compile(rf"in-{MONTH}{YEAR}{JUNK}"),
     "day": re.compile(rf"on-{MONTH}-(\d\d?){YEAR}{JUNK}"),
     "deadline": re.compile(rf"by-{MONTH}-(\d\d?){YEAR}{JUNK}"),
     "week": re.compile(rf"{MONTH}-(\d\d?)-(?:{MONTH}-)?(\d\d?){YEAR}{JUNK}"),
+    "joined": re.compile(rf"{MONTH}-(\d{{2,4}}){YEAR}{JUNK}"),    # september-814 means 8 to 14 September
 }
 
 
@@ -58,6 +60,14 @@ def next_midnight(year, month, day):
     return ny(d.year, d.month, d.day)
 
 
+def week(kind, level, m1, d1, m2, d2, y2):
+    y1 = y2 - 1 if m1 > m2 else y2                    # December to January
+    start, end = ny(y1, m1, d1), next_midnight(y2, m2, d2)
+    if dt.timedelta(0) < end - start <= dt.timedelta(days=15):
+        return Contract(kind, level, start, end, "week")
+    return None
+
+
 def parse(slug, year):
     """Return a Contract, or None if this is not a bet we study. `year` is used when the name omits it."""
     try:
@@ -81,11 +91,15 @@ def parse(slug, year):
         if m := WINDOWS["deadline"].fullmatch(rest):
             return Contract(kind, level, None, next_midnight(int(m[3] or year), MONTHS[m[1]], int(m[2])), "deadline")
         if m := WINDOWS["week"].fullmatch(rest):
-            m1, m2, y2 = MONTHS[m[1]], MONTHS[m[3] or m[1]], int(m[5] or year)
-            y1 = y2 - 1 if m1 > m2 else y2            # December to January
-            start, end = ny(y1, m1, int(m[2])), next_midnight(y2, m2, int(m[4]))
-            if dt.timedelta(0) < end - start <= dt.timedelta(days=15):
-                return Contract(kind, level, start, end, "week")
+            m1, d1, d2, y2 = MONTHS[m[1]], int(m[2]), int(m[4]), int(m[5] or year)
+            m2 = MONTHS[m[3]] if m[3] else m1 % 12 + 1 if d2 < d1 else m1   # january-26-1 ends on 1 February
+            return week(kind, level, m1, d1, m2, d2, y2)
+        if m := WINDOWS["joined"].fullmatch(rest):
+            digits, m1, y = m[2], MONTHS[m[1]], int(m[3] or year)
+            for i in range(1, len(digits)):           # the split that gives a seven-day week
+                d1, d2 = int(digits[:i]), int(digits[i:])
+                if digits[i] != "0" and d2 - d1 == 6:
+                    return week(kind, level, m1, d1, m1, d2, y)
     except ValueError:                                # impossible dates such as 31 February
         pass
     return None
@@ -108,8 +122,8 @@ def build():
     for f in ("start", "end"):
         m[f] = pd.to_datetime(m[f], utc=True)
 
-    wanted = m.slug.str.contains(r"^(?:will-bitcoin-(?:reach|dip-to)|bitcoin-above)-\d")
-    ok = m.kind.notna()
+    wanted = m.slug.str.contains(rf"^(?:will-{SLUG}-(?:reach|dip-to)|{SLUG}-above)-\d")
+    ok = m.kind.notna() & m.slug.str.startswith((f"will-{SLUG}-", f"{SLUG}-above-"))
     print(f"target bets {wanted.sum():,} | parsed {(wanted & ok).sum():,} ({(wanted & ok).sum() / wanted.sum():.1%})")
     for s in m.slug[wanted & ~ok]:
         print("  could not parse:", s)

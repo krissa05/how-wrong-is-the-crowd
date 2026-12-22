@@ -1,6 +1,7 @@
 """Write the small JSON files the web dashboard (web/) reads.
 
-    python src/export_web.py
+    python src/export_web.py               Bitcoin, into web/json/
+    ASSET=eth python src/export_web.py     Ethereum, into web/json/eth/
 
 hours_<month>.json   every bet-hour of every bet, as columns, for the bet explorer
 bets.json            one row per bet
@@ -13,12 +14,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from period import DESIGN
+from period import ASSET, DESIGN, SUFFIX
 from report_models import judge
 from stats import month_path, months_ready, pooled_frame, signals, trades
 
 ROOT = Path(__file__).resolve().parents[1]
-APP, OUT = ROOT / "app_data", ROOT / "web" / "json"
+SUB = "" if ASSET == "btc" else ASSET
+APP, OUT = ROOT / "app_data" / SUB, ROOT / "web" / "json" / SUB
 COLS = ["market", "lower", "upper", "band_low", "band_high", "simple", "full"]
 PRICE_EDGES = [0, 2, 5, 10, 20, 35, 50, 65, 80, 90, 95, 98, 100.01]
 WINDOW_ORDER = ["day", "week", "month", "deadline"]
@@ -124,7 +126,7 @@ def main():
     every = {}
     months = months_ready()
     fits = {m: pd.read_parquet(calibration(m)) for m in months}
-    pools = {"all": months, "holdout": [m for m in months if m != DESIGN]}
+    pools = {"all": months, "holdout": months if SUFFIX else [m for m in months if m != DESIGN]}
     for name, ms in pools.items():
         d = pooled_frame(ms)
         d[["band_low", "band_high"]] = d[["band_low", "band_high"]].clip(0, 1)

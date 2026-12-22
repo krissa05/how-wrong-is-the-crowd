@@ -1,4 +1,5 @@
-"""Download one month (default March 2026, see period.py) of Bitcoin prediction-market trades and Deribit option trades.
+"""Download one month (default March 2026, see period.py) of prediction-market trades and Deribit option trades
+for one coin (default Bitcoin; ASSET=eth for Ethereum).
 
     python src/download_data.py polymarket
     python src/download_data.py deribit
@@ -20,10 +21,11 @@ import pandas as pd
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
-from period import deribit_days, polymarket_days
+from period import ASSET, DERIBIT, SUFFIX, deribit_days, polymarket_days
 
 ROOT = Path(__file__).resolve().parents[1]
-POLY, DERI = ROOT / "data" / "polymarket", ROOT / "data" / "deribit"
+POLY, DERI = ROOT / "data" / ("polymarket" + SUFFIX), ROOT / "data" / ("deribit" + SUFFIX)
+WORDS = {"btc": "bitcoin|btc", "eth": "ethereum"}[ASSET]
 
 # Pinned to one version of the dataset so results can be reproduced.
 HF, REV = "datasets/TimeSeventeen/Polymarket-v1", "6d1bcd5279cbbd8e833feaeba9a56a0aee139144"
@@ -62,12 +64,12 @@ def save(df, path):
     os.replace(tmp, path)
 
 
-def bitcoin_rows(raw):
-    """Keep Bitcoin bets, minus the 5-minute/hourly/daily 'up or down' coin-flips."""
+def coin_rows(raw):
+    """Keep this coin's bets, minus the 5-minute/hourly/daily 'up or down' coin-flips."""
     f, parts = pq.ParquetFile(raw), []
     for batch in f.iter_batches(columns=COLUMNS, batch_size=200_000):
         slug = batch.column("market_slug")
-        keep = pc.and_(pc.match_substring_regex(slug, "bitcoin|btc"),
+        keep = pc.and_(pc.match_substring_regex(slug, WORDS),
                        pc.invert(pc.match_substring_regex(slug, "up-or-down|updown")))
         parts.append(batch.filter(pc.fill_null(keep, False)).to_pandas())
     return pd.concat(parts, ignore_index=True), f.metadata.num_rows
@@ -101,7 +103,7 @@ def polymarket(days):
         else:
             raw.unlink(missing_ok=True)
             sys.exit(f"{d}: download failed. Run the command again to resume.")
-        df, n = bitcoin_rows(raw)
+        df, n = coin_rows(raw)
         save(df, out)
         raw.unlink()
         print(f"{d}  kept {len(df):>7,} of {n:>9,} rows", flush=True)
@@ -116,7 +118,7 @@ def deribit(days):
         t0 = int(dt.datetime(d.year, d.month, d.day, tzinfo=dt.timezone.utc).timestamp() * 1000)
         start, end, seen = t0, t0 + 86_400_000 - 1, {}
         while True:
-            u = ("https://history.deribit.com/api/v2/public/get_last_trades_by_currency_and_time?currency=BTC"
+            u = (f"https://history.deribit.com/api/v2/public/get_last_trades_by_currency_and_time?currency={DERIBIT}"
                  f"&kind=option&start_timestamp={start}&end_timestamp={end}&count=1000&sorting=asc")
             r = get_json(u)["result"]
             new = [t for t in r["trades"] if t["trade_id"] not in seen]

@@ -61,3 +61,21 @@ def test_other_bets_are_ignored():
               "will-the-bitcoin-volatility-index-dip-to-40-by-april-30", "microstrategy-sells-any-bitcoin-by-june-30-2026",
               "will-bitcoin-reach-80k-on-february-31", "will-bitcoin-reach-80k-march-22-16", "will-bitcoin-dominance-hit-70-before-2027"]:
         assert parse(s, 2026) is None, s
+
+
+def test_ethereum_bets_use_the_same_rules():
+    check("will-ethereum-reach-3800-november-10-16", "reach", 3800, utc(2026, 11, 10, 5), utc(2026, 11, 17, 5), "week")
+    check("will-ethereum-dip-to-1600-in-march-2026", "dip", 1600, utc(2026, 3, 1, 5), utc(2026, 4, 1, 4), "month")
+    check("will-ethereum-reach-2150-on-march-9", "reach", 2150, utc(2026, 3, 9, 4), utc(2026, 3, 10, 4), "day")
+    check("will-ethereum-dip-to-3000-by-december-31", "dip", 3000, None, utc(2027, 1, 1, 5), "deadline")
+    assert parse("ethereum-above-2400-on-march-10", 2026).kind == "above"
+    for s in ["ethereum-all-time-high-by-march-31-2026", "ethereum-etf-flows-on-november-12", "will-solana-reach-200-in-march"]:
+        assert parse(s, 2026) is None, s
+
+
+def test_joined_day_ranges_and_weeks_into_the_next_month():
+    check("will-bitcoin-dip-to-102k-september-814", "dip", 102000, utc(2026, 9, 8, 4), utc(2026, 9, 15, 4), "week")
+    check("will-bitcoin-dip-to-100k-september-17", "dip", 100000, utc(2026, 9, 1, 4), utc(2026, 9, 8, 4), "week")
+    check("will-bitcoin-dip-to-100k-august-2531-292", "dip", 100000, utc(2026, 8, 25, 4), utc(2026, 9, 1, 4), "week")
+    check("will-bitcoin-reach-90k-january-26-1", "reach", 90000, utc(2026, 1, 26, 5), utc(2026, 2, 2, 5), "week")
+    assert parse("will-bitcoin-reach-80k-march-22-16", 2026) is None       # not a week

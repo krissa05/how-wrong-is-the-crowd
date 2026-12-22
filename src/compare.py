@@ -5,7 +5,7 @@
 For each bet and each hour H we use only what was known at H:
   market price   average of the bet's last 10 orders in the hour before H
   options        the volatility surface fitted at H (trades before H only)
-  Bitcoin        the last one-minute close before H; bets already hit are dropped
+  coin price     the last one-minute close before H; bets already hit are dropped
 
 Then, following the handbook,
   market - simple  =  (market - clipped)  +  (clipped - simple)
@@ -20,7 +20,7 @@ import pandas as pd
 
 from pricing import call, put, touch_black_scholes, touch_lower, touch_reflection, touch_upper
 from surface import PARAMS, YEAR, svi
-from period import NAME, TAG, daily_files, data, polymarket_days, result
+from period import COIN, NAME, TAG, candles_path, daily_files, data, polymarket_days, result
 
 ROOT = Path(__file__).resolve().parents[1]
 LAST_ORDERS = 10
@@ -205,7 +205,7 @@ def headline_chart(table, path):
     ax.set_xlabel("Average gap from the simple formula (probability points)")
     every = table.loc[("all", "all")]
     ax.set_title("How much of the reported mispricing is provably real?", loc="left", fontsize=11, pad=22)
-    ax.text(0, 1.02, f"Bitcoin touch bets, {NAME}. Certainly real: {every['mean |real| (pts)']:.3f} of "
+    ax.text(0, 1.02, f"{COIN} touch bets, {NAME}. Certainly real: {every['mean |real| (pts)']:.3f} of "
             f"{every['mean |reported| (pts)']:.1f} points on average, too small to see.",
             transform=ax.transAxes, fontsize=8, color="#555")
     ax.spines[["top", "right"]].set_visible(False)
@@ -220,7 +220,7 @@ if __name__ == "__main__":
     contracts = contracts[contracts.kind.isin(["reach", "dip"]) & contracts.start.notna()
                           | contracts.window.eq("deadline")].copy()
     contracts["start"] = contracts.start.fillna(contracts.opens_at)          # deadline bets count from listing
-    candles = pd.read_parquet(data("binance/btcusdt_1m")).set_index("time")
+    candles = pd.read_parquet(candles_path()).set_index("time")
     surface = pd.read_parquet(data("surface"))
     o = orders([f for f in daily_files("polymarket", polymarket_days()) if f.exists()], set(contracts.condition_id))
     d = compare(contracts, hourly_market(o), candles, surface)

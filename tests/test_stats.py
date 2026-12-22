@@ -93,7 +93,7 @@ def test_pooled_frame_counts_shared_hours_once(tmp_path, monkeypatch):
     a.to_parquet(tmp_path / "2026-02.parquet")
     b.to_parquet(tmp_path / "2026-03.parquet")
     monkeypatch.setattr(stats, "judge", lambda d: d)
-    monkeypatch.setattr(stats, "month_path", lambda m: tmp_path / f"{m}.parquet")
+    monkeypatch.setattr(stats, "month_path", lambda m, suffix="": tmp_path / f"{m}{suffix}.parquet")
     d = stats.pooled_frame(["2026-02", "2026-03"])
     assert len(d) == 3 and d.index.is_unique
     assert list(d.month) == ["2026-02", "2026-02", "2026-03"]

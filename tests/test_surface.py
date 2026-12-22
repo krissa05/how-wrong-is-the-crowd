@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 from scipy.special import ndtr
 
-from surface import butterfly, fit_slice, prepare, recover_log_moneyness, snapshot, svi
+from surface import butterfly, fit_slice, prepare, read_day, recover_log_moneyness, snapshot, svi
 
 K = np.linspace(-0.4, 0.4, 25)
 GOOD = np.array([0.01, 0.08, -0.3, 0.02, 0.15])
@@ -87,3 +87,12 @@ def test_negotiated_trades_are_ignored():
     raw, _ = make_trades()
     raw.loc[:99, "block_trade_id"] = "X"
     assert len(prepare(raw)) == len(raw) - 100
+
+
+def test_a_day_without_block_trades_still_loads(tmp_path):
+    day = pd.DataFrame({"timestamp": [1], "price": [0.1], "iv": [50.0], "instrument_name": ["ETH-26DEC25-3000-C"],
+                        "index_price": [2900.0], "combo_id": [None], "amount": [1.0]})
+    day.to_parquet(tmp_path / "d.parquet")
+    got = read_day(tmp_path / "d.parquet")
+    assert list(got.columns) == ["timestamp", "price", "iv", "instrument_name", "index_price", "block_trade_id", "combo_id"]
+    assert got.block_trade_id.isna().all()
