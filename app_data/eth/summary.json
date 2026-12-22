@@ -1,0 +1,1802 @@
+{
+ "2025-09": {
+  "bet_hours": 5825,
+  "bets": 87,
+  "gap_simple_pts": 1.7139860133312832,
+  "certainly_real_pts": 0.005751806099903283,
+  "outside_limits": 0.0013733905579399143,
+  "outside_models": 0.14351931330472104,
+  "intervals": {
+   "headline | average gap from simple formula (pts)": [
+    1.71399,
+    1.37736,
+    2.03959
+   ],
+   "headline | average gap certainly real (pts)": [
+    0.00575,
+    0.00059,
+    0.0111
+   ],
+   "headline | outside model-free limits": [
+    0.00137,
+    0.00049,
+    0.00243
+   ],
+   "headline | outside realistic models": [
+    0.14352,
+    0.10709,
+    0.17785
+   ],
+   "headline | off Black-Scholes": [
+    0.39193,
+    0.30205,
+    0.47723
+   ],
+   "headline | share of band violations that are too high": [
+    0.45215,
+    0.31266,
+    0.61164
+   ],
+   "brier | Brier market": [
+    0.11534,
+    0.07249,
+    0.16126
+   ],
+   "brier | Brier Black-Scholes": [
+    0.12206,
+    0.0731,
+    0.17314
+   ],
+   "brier | Brier simple formula": [
+    0.11555,
+    0.06816,
+    0.16672
+   ],
+   "brier | Brier Heston": [
+    0.11417,
+    0.06608,
+    0.16719
+   ],
+   "brier | Brier Bates": [
+    0.11556,
+    0.06801,
+    0.16875
+   ],
+   "brier | Brier local volatility": [
+    0.11674,
+    0.06938,
+    0.16801
+   ],
+   "brier | Brier model band middle": [
+    0.11517,
+    0.06798,
+    0.16753
+   ],
+   "brier | market minus Black-Scholes": [
+    -0.00672,
+    -0.01919,
+    0.00265
+   ],
+   "brier | market minus simple formula": [
+    -0.00021,
+    -0.00933,
+    0.00757
+   ],
+   "brier | market minus Heston": [
+    0.00117,
+    -0.00902,
+    0.00989
+   ],
+   "brier | market minus Bates": [
+    -0.00022,
+    -0.00757,
+    0.00702
+   ],
+   "brier | market minus local volatility": [
+    -0.0014,
+    -0.01075,
+    0.00627
+   ],
+   "brier | market minus model band middle": [
+    0.00016,
+    -0.00786,
+    0.00763
+   ],
+   "brier | share that happened": [
+    0.22059,
+    0.14444,
+    0.30357
+   ],
+   "regression | constant": [
+    2.21634,
+    1.54311,
+    3.06775
+   ],
+   "regression | log days left": [
+    0.0228,
+    -0.32818,
+    0.32342
+   ],
+   "regression | distance (sd)": [
+    -0.15704,
+    -0.36772,
+    -0.06716
+   ],
+   "regression | weekend": [
+    -0.11023,
+    -0.35535,
+    0.11514
+   ],
+   "regression | log orders": [
+    -0.16993,
+    -0.31175,
+    0.14907
+   ],
+   "trading: outside realistic models | profit per trade (cents per $1 bet)": [
+    2.72257,
+    -4.51437,
+    9.52134
+   ],
+   "trading: outside realistic models | profit per dollar of cash locked": [
+    0.06003,
+    -0.09036,
+    0.22483
+   ],
+   "trading: outside realistic models | share of trades that paid out": [
+    0.48077,
+    0.40625,
+    0.60714
+   ],
+   "trading: outside model-free limits | profit per trade (cents per $1 bet)": [
+    25.61619,
+    7.93333,
+    32.23265
+   ],
+   "trading: outside model-free limits | profit per dollar of cash locked": [
+    0.34438,
+    0.08617,
+    0.47564
+   ],
+   "trading: outside model-free limits | share of trades that paid out": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "trading: off simple formula | profit per trade (cents per $1 bet)": [
+    -6.50802,
+    -10.62759,
+    0.6475
+   ],
+   "trading: off simple formula | profit per dollar of cash locked": [
+    -0.12949,
+    -0.21117,
+    0.01254
+   ],
+   "trading: off simple formula | share of trades that paid out": [
+    0.4375,
+    0.37778,
+    0.53659
+   ]
+  }
+ },
+ "2025-10": {
+  "bet_hours": 7832,
+  "bets": 91,
+  "gap_simple_pts": 2.213604379810939,
+  "certainly_real_pts": 0.0726641666884228,
+  "outside_limits": 0.00778855975485189,
+  "outside_models": 0.20365168539325842,
+  "intervals": {
+   "headline | average gap from simple formula (pts)": [
+    2.2136,
+    1.7566,
+    2.71529
+   ],
+   "headline | average gap certainly real (pts)": [
+    0.07266,
+    0.01843,
+    0.15507
+   ],
+   "headline | outside model-free limits": [
+    0.00779,
+    0.00307,
+    0.01519
+   ],
+   "headline | outside realistic models": [
+    0.20365,
+    0.15354,
+    0.2582
+   ],
+   "headline | off Black-Scholes": [
+    0.42263,
+    0.32292,
+    0.52802
+   ],
+   "headline | share of band violations that are too high": [
+    0.4721,
+    0.29152,
+    0.63277
+   ],
+   "brier | Brier market": [
+    0.16334,
+    0.07647,
+    0.32753
+   ],
+   "brier | Brier Black-Scholes": [
+    0.14772,
+    0.08099,
+    0.27369
+   ],
+   "brier | Brier simple formula": [
+    0.15872,
+    0.07939,
+    0.30859
+   ],
+   "brier | Brier Heston": [
+    0.15836,
+    0.08239,
+    0.30152
+   ],
+   "brier | Brier Bates": [
+    0.16068,
+    0.08137,
+    0.30925
+   ],
+   "brier | Brier local volatility": [
+    0.15441,
+    0.07906,
+    0.29643
+   ],
+   "brier | Brier model band middle": [
+    0.15693,
+    0.08035,
+    0.3011
+   ],
+   "brier | market minus Black-Scholes": [
+    0.01561,
+    -0.01106,
+    0.05384
+   ],
+   "brier | market minus simple formula": [
+    0.00462,
+    -0.00755,
+    0.01933
+   ],
+   "brier | market minus Heston": [
+    0.00497,
+    -0.01309,
+    0.02601
+   ],
+   "brier | market minus Bates": [
+    0.00266,
+    -0.01083,
+    0.01828
+   ],
+   "brier | market minus local volatility": [
+    0.00892,
+    -0.00733,
+    0.0311
+   ],
+   "brier | market minus model band middle": [
+    0.00641,
+    -0.00952,
+    0.02619
+   ],
+   "brier | share that happened": [
+    0.36066,
+    0.22826,
+    0.57895
+   ],
+   "regression | constant": [
+    1.30244,
+    -0.93473,
+    3.33114
+   ],
+   "regression | log days left": [
+    1.00425,
+    0.27521,
+    2.09148
+   ],
+   "regression | distance (sd)": [
+    -0.32791,
+    -0.83634,
+    -0.10669
+   ],
+   "regression | weekend": [
+    -0.1766,
+    -0.94879,
+    0.52077
+   ],
+   "regression | log orders": [
+    -0.2505,
+    -0.36163,
+    0.01066
+   ],
+   "trading: outside realistic models | profit per trade (cents per $1 bet)": [
+    13.08253,
+    -0.21668,
+    27.1793
+   ],
+   "trading: outside realistic models | profit per dollar of cash locked": [
+    0.33154,
+    -0.00529,
+    0.71501
+   ],
+   "trading: outside realistic models | share of trades that paid out": [
+    0.52542,
+    0.38182,
+    0.66072
+   ],
+   "trading: outside model-free limits | profit per trade (cents per $1 bet)": [
+    5.70206,
+    -43.5,
+    30.17644
+   ],
+   "trading: outside model-free limits | profit per dollar of cash locked": [
+    0.10834,
+    -1.0,
+    0.75286
+   ],
+   "trading: outside model-free limits | share of trades that paid out": [
+    0.58333,
+    0.0,
+    0.87639
+   ],
+   "trading: off simple formula | profit per trade (cents per $1 bet)": [
+    5.8795,
+    -3.06293,
+    10.96517
+   ],
+   "trading: off simple formula | profit per dollar of cash locked": [
+    0.11692,
+    -0.05687,
+    0.22136
+   ],
+   "trading: off simple formula | share of trades that paid out": [
+    0.56164,
+    0.45999,
+    0.63159
+   ]
+  }
+ },
+ "2025-11": {
+  "bet_hours": 8461,
+  "bets": 95,
+  "gap_simple_pts": 2.004604786373363,
+  "certainly_real_pts": 0.02139432058669495,
+  "outside_limits": 0.005082141590828507,
+  "outside_models": 0.10140645313792696,
+  "intervals": {
+   "headline | average gap from simple formula (pts)": [
+    2.0046,
+    1.49403,
+    2.40914
+   ],
+   "headline | average gap certainly real (pts)": [
+    0.02139,
+    0.00354,
+    0.04103
+   ],
+   "headline | outside model-free limits": [
+    0.00508,
+    0.00134,
+    0.00892
+   ],
+   "headline | outside realistic models": [
+    0.10141,
+    0.07776,
+    0.12252
+   ],
+   "headline | off Black-Scholes": [
+    0.49356,
+    0.36101,
+    0.58884
+   ],
+   "headline | share of band violations that are too high": [
+    0.27156,
+    0.16357,
+    0.37183
+   ],
+   "brier | Brier market": [
+    0.07575,
+    0.02906,
+    0.16102
+   ],
+   "brier | Brier Black-Scholes": [
+    0.06709,
+    0.03289,
+    0.12237
+   ],
+   "brier | Brier simple formula": [
+    0.07194,
+    0.02669,
+    0.14458
+   ],
+   "brier | Brier Heston": [
+    0.06754,
+    0.02489,
+    0.13642
+   ],
+   "brier | Brier Bates": [
+    0.07192,
+    0.0267,
+    0.14684
+   ],
+   "brier | Brier local volatility": [
+    0.06993,
+    0.02803,
+    0.13867
+   ],
+   "brier | Brier model band middle": [
+    0.06988,
+    0.02647,
+    0.1421
+   ],
+   "brier | market minus Black-Scholes": [
+    0.00867,
+    -0.00383,
+    0.03866
+   ],
+   "brier | market minus simple formula": [
+    0.00382,
+    -0.00287,
+    0.01645
+   ],
+   "brier | market minus Heston": [
+    0.00821,
+    0.00377,
+    0.02461
+   ],
+   "brier | market minus Bates": [
+    0.00384,
+    -0.00082,
+    0.01419
+   ],
+   "brier | market minus local volatility": [
+    0.00583,
+    0.00013,
+    0.02236
+   ],
+   "brier | market minus model band middle": [
+    0.00587,
+    0.00183,
+    0.01892
+   ],
+   "brier | share that happened": [
+    0.22727,
+    0.15,
+    0.35714
+   ],
+   "regression | constant": [
+    0.31419,
+    -0.6364,
+    1.72671
+   ],
+   "regression | log days left": [
+    0.9014,
+    0.25691,
+    1.45991
+   ],
+   "regression | distance (sd)": [
+    -0.19912,
+    -0.7584,
+    -0.06361
+   ],
+   "regression | weekend": [
+    0.07553,
+    -0.32923,
+    0.57704
+   ],
+   "regression | log orders": [
+    -0.04082,
+    -0.5223,
+    0.29821
+   ],
+   "trading: outside realistic models | profit per trade (cents per $1 bet)": [
+    13.07223,
+    2.78442,
+    20.38688
+   ],
+   "trading: outside realistic models | profit per dollar of cash locked": [
+    0.30275,
+    0.05792,
+    0.54294
+   ],
+   "trading: outside realistic models | share of trades that paid out": [
+    0.5625,
+    0.47619,
+    0.63793
+   ],
+   "trading: outside model-free limits | profit per trade (cents per $1 bet)": [
+    13.91914,
+    -6.35733,
+    35.83532
+   ],
+   "trading: outside model-free limits | profit per dollar of cash locked": [
+    0.19387,
+    -0.08706,
+    0.56076
+   ],
+   "trading: outside model-free limits | share of trades that paid out": [
+    0.85714,
+    0.625,
+    1.0
+   ],
+   "trading: off simple formula | profit per trade (cents per $1 bet)": [
+    2.96969,
+    -6.87468,
+    9.28519
+   ],
+   "trading: off simple formula | profit per dollar of cash locked": [
+    0.06226,
+    -0.14349,
+    0.19188
+   ],
+   "trading: off simple formula | share of trades that paid out": [
+    0.50667,
+    0.4,
+    0.58929
+   ]
+  }
+ },
+ "2025-12": {
+  "bet_hours": 2497,
+  "bets": 101,
+  "gap_simple_pts": 1.670458325753036,
+  "certainly_real_pts": 0.002558057698727361,
+  "outside_limits": 0.0032038446135362435,
+  "outside_models": 0.11333600320384461,
+  "intervals": {
+   "headline | average gap from simple formula (pts)": [
+    1.67046,
+    1.36123,
+    1.93934
+   ],
+   "headline | average gap certainly real (pts)": [
+    0.00256,
+    0.00051,
+    0.0049
+   ],
+   "headline | outside model-free limits": [
+    0.0032,
+    0.00108,
+    0.00595
+   ],
+   "headline | outside realistic models": [
+    0.11334,
+    0.08474,
+    0.14653
+   ],
+   "headline | off Black-Scholes": [
+    0.4205,
+    0.36833,
+    0.47359
+   ],
+   "headline | share of band violations that are too high": [
+    0.4947,
+    0.38981,
+    0.60741
+   ],
+   "brier | Brier market": [
+    0.06072,
+    0.03964,
+    0.07891
+   ],
+   "brier | Brier Black-Scholes": [
+    0.06472,
+    0.04927,
+    0.07835
+   ],
+   "brier | Brier simple formula": [
+    0.05718,
+    0.04172,
+    0.07158
+   ],
+   "brier | Brier Heston": [
+    0.05883,
+    0.0391,
+    0.07752
+   ],
+   "brier | Brier Bates": [
+    0.05801,
+    0.03713,
+    0.07701
+   ],
+   "brier | Brier local volatility": [
+    0.05766,
+    0.04224,
+    0.07265
+   ],
+   "brier | Brier model band middle": [
+    0.05759,
+    0.03958,
+    0.07472
+   ],
+   "brier | market minus Black-Scholes": [
+    -0.004,
+    -0.01174,
+    0.00169
+   ],
+   "brier | market minus simple formula": [
+    0.00354,
+    -0.00353,
+    0.00843
+   ],
+   "brier | market minus Heston": [
+    0.00189,
+    -0.00301,
+    0.00672
+   ],
+   "brier | market minus Bates": [
+    0.0027,
+    -0.00235,
+    0.00833
+   ],
+   "brier | market minus local volatility": [
+    0.00306,
+    -0.00433,
+    0.00755
+   ],
+   "brier | market minus model band middle": [
+    0.00312,
+    -0.00293,
+    0.00701
+   ],
+   "brier | share that happened": [
+    0.1875,
+    0.12,
+    0.23214
+   ],
+   "regression | constant": [
+    0.61832,
+    0.36148,
+    1.22871
+   ],
+   "regression | log days left": [
+    0.25078,
+    0.12103,
+    0.47696
+   ],
+   "regression | distance (sd)": [
+    -0.09116,
+    -0.36225,
+    -0.05811
+   ],
+   "regression | weekend": [
+    -0.49491,
+    -0.81573,
+    0.17963
+   ],
+   "regression | log orders": [
+    0.64305,
+    0.35396,
+    0.89951
+   ],
+   "trading: outside realistic models | profit per trade (cents per $1 bet)": [
+    0.90981,
+    -6.50806,
+    8.11409
+   ],
+   "trading: outside realistic models | profit per dollar of cash locked": [
+    0.02169,
+    -0.14894,
+    0.18879
+   ],
+   "trading: outside realistic models | share of trades that paid out": [
+    0.42857,
+    0.32141,
+    0.54353
+   ],
+   "trading: outside model-free limits | profit per trade (cents per $1 bet)": [
+    3.2239,
+    1.3065,
+    5.71321
+   ],
+   "trading: outside model-free limits | profit per dollar of cash locked": [
+    0.03331,
+    0.01324,
+    0.06059
+   ],
+   "trading: outside model-free limits | share of trades that paid out": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "trading: off simple formula | profit per trade (cents per $1 bet)": [
+    4.8087,
+    -8.21001,
+    14.45823
+   ],
+   "trading: off simple formula | profit per dollar of cash locked": [
+    0.08713,
+    -0.17136,
+    0.24899
+   ],
+   "trading: off simple formula | share of trades that paid out": [
+    0.6,
+    0.38636,
+    0.7561
+   ]
+  }
+ },
+ "2026-01": {
+  "bet_hours": 8537,
+  "bets": 104,
+  "gap_simple_pts": 1.7413523006892986,
+  "certainly_real_pts": 0.0012852937970114133,
+  "outside_limits": 0.000937097340986295,
+  "outside_models": 0.09745812346257468,
+  "intervals": {
+   "headline | average gap from simple formula (pts)": [
+    1.74135,
+    1.5202,
+    2.01129
+   ],
+   "headline | average gap certainly real (pts)": [
+    0.00129,
+    0.0,
+    0.0039
+   ],
+   "headline | outside model-free limits": [
+    0.00094,
+    0.0,
+    0.00284
+   ],
+   "headline | outside realistic models": [
+    0.09746,
+    0.05802,
+    0.15366
+   ],
+   "headline | off Black-Scholes": [
+    0.48143,
+    0.40922,
+    0.5477
+   ],
+   "headline | share of band violations that are too high": [
+    0.23317,
+    0.09321,
+    0.49422
+   ],
+   "brier | Brier market": [
+    0.13149,
+    0.03409,
+    0.2053
+   ],
+   "brier | Brier Black-Scholes": [
+    0.12201,
+    0.03638,
+    0.18927
+   ],
+   "brier | Brier simple formula": [
+    0.13467,
+    0.03418,
+    0.21137
+   ],
+   "brier | Brier Heston": [
+    0.13113,
+    0.03716,
+    0.20196
+   ],
+   "brier | Brier Bates": [
+    0.13476,
+    0.03959,
+    0.20551
+   ],
+   "brier | Brier local volatility": [
+    0.13034,
+    0.03459,
+    0.20409
+   ],
+   "brier | Brier model band middle": [
+    0.13195,
+    0.03691,
+    0.20402
+   ],
+   "brier | market minus Black-Scholes": [
+    0.00948,
+    -0.00636,
+    0.01701
+   ],
+   "brier | market minus simple formula": [
+    -0.00318,
+    -0.00676,
+    0.00369
+   ],
+   "brier | market minus Heston": [
+    0.00036,
+    -0.00534,
+    0.00346
+   ],
+   "brier | market minus Bates": [
+    -0.00327,
+    -0.01223,
+    0.00102
+   ],
+   "brier | market minus local volatility": [
+    0.00115,
+    -0.00061,
+    0.00231
+   ],
+   "brier | market minus model band middle": [
+    -0.00046,
+    -0.00478,
+    0.00194
+   ],
+   "brier | share that happened": [
+    0.25352,
+    0.15385,
+    0.31034
+   ],
+   "regression | constant": [
+    1.41783,
+    0.65392,
+    2.34927
+   ],
+   "regression | log days left": [
+    0.16995,
+    0.04281,
+    0.36384
+   ],
+   "regression | distance (sd)": [
+    -0.16053,
+    -0.27798,
+    -0.12569
+   ],
+   "regression | weekend": [
+    0.13791,
+    -0.15826,
+    0.59761
+   ],
+   "regression | log orders": [
+    0.01933,
+    -0.21163,
+    0.27641
+   ],
+   "trading: outside realistic models | profit per trade (cents per $1 bet)": [
+    5.21841,
+    -6.52019,
+    14.81909
+   ],
+   "trading: outside realistic models | profit per dollar of cash locked": [
+    0.17242,
+    -0.20075,
+    0.50977
+   ],
+   "trading: outside realistic models | share of trades that paid out": [
+    0.35484,
+    0.25641,
+    0.44681
+   ],
+   "trading: outside model-free limits | profit per trade (cents per $1 bet)": [
+    -64.22919,
+    -64.22919,
+    -64.22919
+   ],
+   "trading: outside model-free limits | profit per dollar of cash locked": [
+    -0.76255,
+    -0.76255,
+    -0.76255
+   ],
+   "trading: outside model-free limits | share of trades that paid out": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "trading: off simple formula | profit per trade (cents per $1 bet)": [
+    -4.40014,
+    -16.64429,
+    3.98333
+   ],
+   "trading: off simple formula | profit per dollar of cash locked": [
+    -0.08088,
+    -0.27718,
+    0.08474
+   ],
+   "trading: off simple formula | share of trades that paid out": [
+    0.5,
+    0.41379,
+    0.5658
+   ]
+  }
+ },
+ "2026-02": {
+  "bet_hours": 9219,
+  "bets": 94,
+  "gap_simple_pts": 2.106277661862819,
+  "certainly_real_pts": 0.0033515982094333265,
+  "outside_limits": 0.004013450482698774,
+  "outside_models": 0.1886321726868424,
+  "intervals": {
+   "headline | average gap from simple formula (pts)": [
+    2.10628,
+    1.53233,
+    2.74863
+   ],
+   "headline | average gap certainly real (pts)": [
+    0.00335,
+    0.00143,
+    0.00544
+   ],
+   "headline | outside model-free limits": [
+    0.00401,
+    0.00205,
+    0.00585
+   ],
+   "headline | outside realistic models": [
+    0.18863,
+    0.10905,
+    0.26256
+   ],
+   "headline | off Black-Scholes": [
+    0.31728,
+    0.24413,
+    0.41506
+   ],
+   "headline | share of band violations that are too high": [
+    0.92812,
+    0.89787,
+    0.95435
+   ],
+   "brier | Brier market": [
+    0.07031,
+    0.02495,
+    0.12162
+   ],
+   "brier | Brier Black-Scholes": [
+    0.06445,
+    0.03054,
+    0.10289
+   ],
+   "brier | Brier simple formula": [
+    0.07314,
+    0.02327,
+    0.12719
+   ],
+   "brier | Brier Heston": [
+    0.07254,
+    0.02724,
+    0.12336
+   ],
+   "brier | Brier Bates": [
+    0.07377,
+    0.0273,
+    0.12413
+   ],
+   "brier | Brier local volatility": [
+    0.07091,
+    0.02449,
+    0.12215
+   ],
+   "brier | Brier model band middle": [
+    0.07215,
+    0.02635,
+    0.12341
+   ],
+   "brier | market minus Black-Scholes": [
+    0.00586,
+    -0.00766,
+    0.019
+   ],
+   "brier | market minus simple formula": [
+    -0.00283,
+    -0.00756,
+    0.00314
+   ],
+   "brier | market minus Heston": [
+    -0.00223,
+    -0.00485,
+    0.00128
+   ],
+   "brier | market minus Bates": [
+    -0.00346,
+    -0.00627,
+    -0.00015
+   ],
+   "brier | market minus local volatility": [
+    -0.0006,
+    -0.0028,
+    0.00238
+   ],
+   "brier | market minus model band middle": [
+    -0.00184,
+    -0.00363,
+    0.00033
+   ],
+   "brier | share that happened": [
+    0.15385,
+    0.07692,
+    0.21978
+   ],
+   "regression | constant": [
+    2.2194,
+    1.50502,
+    3.45547
+   ],
+   "regression | log days left": [
+    0.09026,
+    -0.11653,
+    0.25058
+   ],
+   "regression | distance (sd)": [
+    -0.28048,
+    -0.51261,
+    -0.18403
+   ],
+   "regression | weekend": [
+    -0.02386,
+    -0.13965,
+    0.22489
+   ],
+   "regression | log orders": [
+    0.2187,
+    0.12071,
+    0.28393
+   ],
+   "trading: outside realistic models | profit per trade (cents per $1 bet)": [
+    11.76716,
+    3.07746,
+    21.52831
+   ],
+   "trading: outside realistic models | profit per dollar of cash locked": [
+    0.18098,
+    0.05057,
+    0.35104
+   ],
+   "trading: outside realistic models | share of trades that paid out": [
+    0.76786,
+    0.56667,
+    0.88239
+   ],
+   "trading: outside model-free limits | profit per trade (cents per $1 bet)": [
+    -1.02301,
+    -8.69414,
+    4.26179
+   ],
+   "trading: outside model-free limits | profit per dollar of cash locked": [
+    -0.0109,
+    -0.09556,
+    0.04452
+   ],
+   "trading: outside model-free limits | share of trades that paid out": [
+    0.92857,
+    0.81818,
+    1.0
+   ],
+   "trading: off simple formula | profit per trade (cents per $1 bet)": [
+    1.34208,
+    -4.81882,
+    6.11569
+   ],
+   "trading: off simple formula | profit per dollar of cash locked": [
+    0.01851,
+    -0.06967,
+    0.08349
+   ],
+   "trading: off simple formula | share of trades that paid out": [
+    0.73846,
+    0.63265,
+    0.81614
+   ]
+  }
+ },
+ "2026-03": {
+  "bet_hours": 11201,
+  "bets": 395,
+  "gap_simple_pts": 1.9002106602236102,
+  "certainly_real_pts": 0.01229487511108074,
+  "outside_limits": 0.002053388090349076,
+  "outside_models": 0.10918667976073565,
+  "intervals": {
+   "headline | average gap from simple formula (pts)": [
+    1.90021,
+    1.59474,
+    2.16217
+   ],
+   "headline | average gap certainly real (pts)": [
+    0.01229,
+    0.00192,
+    0.02241
+   ],
+   "headline | outside model-free limits": [
+    0.00205,
+    0.00081,
+    0.00353
+   ],
+   "headline | outside realistic models": [
+    0.10919,
+    0.08472,
+    0.13152
+   ],
+   "headline | off Black-Scholes": [
+    0.37273,
+    0.30663,
+    0.44684
+   ],
+   "headline | share of band violations that are too high": [
+    0.46688,
+    0.37621,
+    0.60315
+   ],
+   "brier | Brier market": [
+    0.03586,
+    0.02742,
+    0.04475
+   ],
+   "brier | Brier Black-Scholes": [
+    0.04014,
+    0.03099,
+    0.05157
+   ],
+   "brier | Brier simple formula": [
+    0.03774,
+    0.02917,
+    0.04707
+   ],
+   "brier | Brier Heston": [
+    0.03791,
+    0.0291,
+    0.04782
+   ],
+   "brier | Brier Bates": [
+    0.03498,
+    0.02535,
+    0.04596
+   ],
+   "brier | Brier local volatility": [
+    0.03807,
+    0.0295,
+    0.04781
+   ],
+   "brier | Brier model band middle": [
+    0.03666,
+    0.02787,
+    0.04692
+   ],
+   "brier | market minus Black-Scholes": [
+    -0.00428,
+    -0.00814,
+    -0.00147
+   ],
+   "brier | market minus simple formula": [
+    -0.00188,
+    -0.00354,
+    0.00012
+   ],
+   "brier | market minus Heston": [
+    -0.00205,
+    -0.00433,
+    -1e-05
+   ],
+   "brier | market minus Bates": [
+    0.00088,
+    -0.00233,
+    0.00468
+   ],
+   "brier | market minus local volatility": [
+    -0.00221,
+    -0.00431,
+    -0.00034
+   ],
+   "brier | market minus model band middle": [
+    -0.0008,
+    -0.00326,
+    0.00155
+   ],
+   "brier | share that happened": [
+    0.05405,
+    0.03149,
+    0.08756
+   ],
+   "regression | constant": [
+    2.27426,
+    2.09152,
+    2.44307
+   ],
+   "regression | log days left": [
+    -0.13825,
+    -0.20988,
+    -0.0466
+   ],
+   "regression | distance (sd)": [
+    -0.20005,
+    -0.2365,
+    -0.17626
+   ],
+   "regression | weekend": [
+    -0.36027,
+    -0.50182,
+    -0.16165
+   ],
+   "regression | log orders": [
+    0.23676,
+    0.09229,
+    0.41353
+   ],
+   "trading: outside realistic models | profit per trade (cents per $1 bet)": [
+    1.30166,
+    -3.17244,
+    6.89055
+   ],
+   "trading: outside realistic models | profit per dollar of cash locked": [
+    0.01888,
+    -0.04576,
+    0.10032
+   ],
+   "trading: outside realistic models | share of trades that paid out": [
+    0.70238,
+    0.58709,
+    0.80214
+   ],
+   "trading: outside model-free limits | profit per trade (cents per $1 bet)": [
+    -0.6165,
+    -4.54328,
+    5.6422
+   ],
+   "trading: outside model-free limits | profit per dollar of cash locked": [
+    -0.00689,
+    -0.05146,
+    0.06165
+   ],
+   "trading: outside model-free limits | share of trades that paid out": [
+    0.88889,
+    0.80952,
+    1.0
+   ],
+   "trading: off simple formula | profit per trade (cents per $1 bet)": [
+    -0.6275,
+    -2.98146,
+    2.1651
+   ],
+   "trading: off simple formula | profit per dollar of cash locked": [
+    -0.009,
+    -0.04581,
+    0.02879
+   ],
+   "trading: off simple formula | share of trades that paid out": [
+    0.69124,
+    0.60776,
+    0.77648
+   ]
+  }
+ },
+ "2026-04": {
+  "bet_hours": 7229,
+  "bets": 424,
+  "gap_simple_pts": 2.004235543142034,
+  "certainly_real_pts": 0.008615515739928309,
+  "outside_limits": 0.0012449854751694564,
+  "outside_models": 0.0991838428551667,
+  "intervals": {
+   "headline | average gap from simple formula (pts)": [
+    2.00424,
+    1.71724,
+    2.29359
+   ],
+   "headline | average gap certainly real (pts)": [
+    0.00862,
+    0.0001,
+    0.02104
+   ],
+   "headline | outside model-free limits": [
+    0.00124,
+    0.00026,
+    0.00259
+   ],
+   "headline | outside realistic models": [
+    0.09918,
+    0.08724,
+    0.11271
+   ],
+   "headline | off Black-Scholes": [
+    0.36077,
+    0.31845,
+    0.39531
+   ],
+   "headline | share of band violations that are too high": [
+    0.49512,
+    0.39297,
+    0.59112
+   ],
+   "brier | Brier market": [
+    0.04129,
+    0.0261,
+    0.05985
+   ],
+   "brier | Brier Black-Scholes": [
+    0.04477,
+    0.03092,
+    0.06211
+   ],
+   "brier | Brier simple formula": [
+    0.04161,
+    0.0276,
+    0.05945
+   ],
+   "brier | Brier Heston": [
+    0.04043,
+    0.02758,
+    0.05643
+   ],
+   "brier | Brier Bates": [
+    0.04019,
+    0.02474,
+    0.06011
+   ],
+   "brier | Brier local volatility": [
+    0.04187,
+    0.0279,
+    0.05967
+   ],
+   "brier | Brier model band middle": [
+    0.04038,
+    0.02632,
+    0.05835
+   ],
+   "brier | market minus Black-Scholes": [
+    -0.00348,
+    -0.0054,
+    -0.00132
+   ],
+   "brier | market minus simple formula": [
+    -0.00031,
+    -0.00234,
+    0.0016
+   ],
+   "brier | market minus Heston": [
+    0.00086,
+    -0.0026,
+    0.00465
+   ],
+   "brier | market minus Bates": [
+    0.0011,
+    -0.0012,
+    0.00397
+   ],
+   "brier | market minus local volatility": [
+    -0.00058,
+    -0.00255,
+    0.00128
+   ],
+   "brier | market minus model band middle": [
+    0.00091,
+    -0.00129,
+    0.00317
+   ],
+   "brier | share that happened": [
+    0.07265,
+    0.0515,
+    0.09624
+   ],
+   "regression | constant": [
+    2.27997,
+    1.91541,
+    2.66723
+   ],
+   "regression | log days left": [
+    -0.15614,
+    -0.2364,
+    -0.07712
+   ],
+   "regression | distance (sd)": [
+    -0.17749,
+    -0.23912,
+    -0.13842
+   ],
+   "regression | weekend": [
+    -0.33865,
+    -0.50321,
+    -0.17095
+   ],
+   "regression | log orders": [
+    0.21059,
+    0.03772,
+    0.33673
+   ],
+   "trading: outside realistic models | profit per trade (cents per $1 bet)": [
+    1.14841,
+    -4.69875,
+    7.16705
+   ],
+   "trading: outside realistic models | profit per dollar of cash locked": [
+    0.01832,
+    -0.0741,
+    0.12145
+   ],
+   "trading: outside realistic models | share of trades that paid out": [
+    0.6383,
+    0.56588,
+    0.71832
+   ],
+   "trading: outside model-free limits | profit per trade (cents per $1 bet)": [
+    -10.42939,
+    -34.90417,
+    2.36066
+   ],
+   "trading: outside model-free limits | profit per dollar of cash locked": [
+    -0.11123,
+    -0.4111,
+    0.02418
+   ],
+   "trading: outside model-free limits | share of trades that paid out": [
+    0.83333,
+    0.5,
+    1.0
+   ],
+   "trading: off simple formula | profit per trade (cents per $1 bet)": [
+    1.25427,
+    -2.18721,
+    4.20192
+   ],
+   "trading: off simple formula | profit per dollar of cash locked": [
+    0.02001,
+    -0.03643,
+    0.06455
+   ],
+   "trading: off simple formula | share of trades that paid out": [
+    0.63934,
+    0.55674,
+    0.71506
+   ]
+  }
+ },
+ "all": {
+  "bet_hours": 60673,
+  "bets": 1226,
+  "gap_simple_pts": 1.950541540782361,
+  "certainly_real_pts": 0.017007272378725652,
+  "outside_limits": 0.0032469137837258747,
+  "outside_models": 0.1329421653783396,
+  "intervals": {
+   "headline | average gap from simple formula (pts)": [
+    1.95054,
+    1.78845,
+    2.11525
+   ],
+   "headline | average gap certainly real (pts)": [
+    0.01701,
+    0.0068,
+    0.03335
+   ],
+   "headline | outside model-free limits": [
+    0.00325,
+    0.00196,
+    0.00495
+   ],
+   "headline | outside realistic models": [
+    0.13294,
+    0.11217,
+    0.15522
+   ],
+   "headline | off Black-Scholes": [
+    0.40549,
+    0.36736,
+    0.44367
+   ],
+   "headline | share of band violations that are too high": [
+    0.52343,
+    0.40938,
+    0.63758
+   ],
+   "brier | Brier market": [
+    0.06775,
+    0.05067,
+    0.09219
+   ],
+   "brier | Brier Black-Scholes": [
+    0.06773,
+    0.05306,
+    0.08929
+   ],
+   "brier | Brier simple formula": [
+    0.06804,
+    0.051,
+    0.09242
+   ],
+   "brier | Brier Heston": [
+    0.06703,
+    0.05072,
+    0.09015
+   ],
+   "brier | Brier Bates": [
+    0.06716,
+    0.04992,
+    0.09159
+   ],
+   "brier | Brier local volatility": [
+    0.06733,
+    0.05109,
+    0.09047
+   ],
+   "brier | Brier model band middle": [
+    0.06681,
+    0.05024,
+    0.09041
+   ],
+   "brier | market minus Black-Scholes": [
+    2e-05,
+    -0.00367,
+    0.00441
+   ],
+   "brier | market minus simple formula": [
+    -0.00029,
+    -0.00216,
+    0.00175
+   ],
+   "brier | market minus Heston": [
+    0.00072,
+    -0.00135,
+    0.00308
+   ],
+   "brier | market minus Bates": [
+    0.00059,
+    -0.00131,
+    0.00251
+   ],
+   "brier | market minus local volatility": [
+    0.00042,
+    -0.00151,
+    0.00274
+   ],
+   "brier | market minus model band middle": [
+    0.00094,
+    -0.0008,
+    0.0029
+   ],
+   "brier | share that happened": [
+    0.14184,
+    0.10788,
+    0.18946
+   ],
+   "regression | constant": [
+    1.94037,
+    1.51495,
+    2.23061
+   ],
+   "regression | log days left": [
+    0.16288,
+    0.00148,
+    0.39509
+   ],
+   "regression | distance (sd)": [
+    -0.20248,
+    -0.24696,
+    -0.16794
+   ],
+   "regression | weekend": [
+    -0.1471,
+    -0.27208,
+    -0.00532
+   ],
+   "regression | log orders": [
+    0.07852,
+    -0.0136,
+    0.17762
+   ],
+   "trading: outside realistic models | profit per trade (cents per $1 bet)": [
+    4.74758,
+    1.56971,
+    8.3936
+   ],
+   "trading: outside realistic models | profit per dollar of cash locked": [
+    0.08822,
+    0.02865,
+    0.16813
+   ],
+   "trading: outside realistic models | share of trades that paid out": [
+    0.5856,
+    0.51405,
+    0.64587
+   ],
+   "trading: outside model-free limits | profit per trade (cents per $1 bet)": [
+    -2.35914,
+    -13.68442,
+    7.45597
+   ],
+   "trading: outside model-free limits | profit per dollar of cash locked": [
+    -0.02855,
+    -0.16798,
+    0.09577
+   ],
+   "trading: outside model-free limits | share of trades that paid out": [
+    0.80282,
+    0.66667,
+    0.91805
+   ],
+   "trading: off simple formula | profit per trade (cents per $1 bet)": [
+    0.39136,
+    -2.23051,
+    3.00322
+   ],
+   "trading: off simple formula | profit per dollar of cash locked": [
+    0.00652,
+    -0.03748,
+    0.05097
+   ],
+   "trading: off simple formula | share of trades that paid out": [
+    0.60387,
+    0.55006,
+    0.65204
+   ]
+  }
+ },
+ "holdout": {
+  "bet_hours": 60673,
+  "bets": 1226,
+  "gap_simple_pts": 1.950541540782361,
+  "certainly_real_pts": 0.017007272378725652,
+  "outside_limits": 0.0032469137837258747,
+  "outside_models": 0.1329421653783396,
+  "intervals": {
+   "headline | average gap from simple formula (pts)": [
+    1.95054,
+    1.78845,
+    2.11525
+   ],
+   "headline | average gap certainly real (pts)": [
+    0.01701,
+    0.0068,
+    0.03335
+   ],
+   "headline | outside model-free limits": [
+    0.00325,
+    0.00196,
+    0.00495
+   ],
+   "headline | outside realistic models": [
+    0.13294,
+    0.11217,
+    0.15522
+   ],
+   "headline | off Black-Scholes": [
+    0.40549,
+    0.36736,
+    0.44367
+   ],
+   "headline | share of band violations that are too high": [
+    0.52343,
+    0.40938,
+    0.63758
+   ],
+   "brier | Brier market": [
+    0.06775,
+    0.05067,
+    0.09219
+   ],
+   "brier | Brier Black-Scholes": [
+    0.06773,
+    0.05306,
+    0.08929
+   ],
+   "brier | Brier simple formula": [
+    0.06804,
+    0.051,
+    0.09242
+   ],
+   "brier | Brier Heston": [
+    0.06703,
+    0.05072,
+    0.09015
+   ],
+   "brier | Brier Bates": [
+    0.06716,
+    0.04992,
+    0.09159
+   ],
+   "brier | Brier local volatility": [
+    0.06733,
+    0.05109,
+    0.09047
+   ],
+   "brier | Brier model band middle": [
+    0.06681,
+    0.05024,
+    0.09041
+   ],
+   "brier | market minus Black-Scholes": [
+    2e-05,
+    -0.00367,
+    0.00441
+   ],
+   "brier | market minus simple formula": [
+    -0.00029,
+    -0.00216,
+    0.00175
+   ],
+   "brier | market minus Heston": [
+    0.00072,
+    -0.00135,
+    0.00308
+   ],
+   "brier | market minus Bates": [
+    0.00059,
+    -0.00131,
+    0.00251
+   ],
+   "brier | market minus local volatility": [
+    0.00042,
+    -0.00151,
+    0.00274
+   ],
+   "brier | market minus model band middle": [
+    0.00094,
+    -0.0008,
+    0.0029
+   ],
+   "brier | share that happened": [
+    0.14184,
+    0.10788,
+    0.18946
+   ],
+   "regression | constant": [
+    1.94037,
+    1.51495,
+    2.23061
+   ],
+   "regression | log days left": [
+    0.16288,
+    0.00148,
+    0.39509
+   ],
+   "regression | distance (sd)": [
+    -0.20248,
+    -0.24696,
+    -0.16794
+   ],
+   "regression | weekend": [
+    -0.1471,
+    -0.27208,
+    -0.00532
+   ],
+   "regression | log orders": [
+    0.07852,
+    -0.0136,
+    0.17762
+   ],
+   "trading: outside realistic models | profit per trade (cents per $1 bet)": [
+    4.74758,
+    1.56971,
+    8.3936
+   ],
+   "trading: outside realistic models | profit per dollar of cash locked": [
+    0.08822,
+    0.02865,
+    0.16813
+   ],
+   "trading: outside realistic models | share of trades that paid out": [
+    0.5856,
+    0.51405,
+    0.64587
+   ],
+   "trading: outside model-free limits | profit per trade (cents per $1 bet)": [
+    -2.35914,
+    -13.68442,
+    7.45597
+   ],
+   "trading: outside model-free limits | profit per dollar of cash locked": [
+    -0.02855,
+    -0.16798,
+    0.09577
+   ],
+   "trading: outside model-free limits | share of trades that paid out": [
+    0.80282,
+    0.66667,
+    0.91805
+   ],
+   "trading: off simple formula | profit per trade (cents per $1 bet)": [
+    0.39136,
+    -2.23051,
+    3.00322
+   ],
+   "trading: off simple formula | profit per dollar of cash locked": [
+    0.00652,
+    -0.03748,
+    0.05097
+   ],
+   "trading: off simple formula | share of trades that paid out": [
+    0.60387,
+    0.55006,
+    0.65204
+   ]
+  }
+ }
+}

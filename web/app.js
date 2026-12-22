@@ -1,14 +1,20 @@
 /* How wrong is the crowd? — dashboard logic.
-   Data: json/summary.json, json/insights.json, json/bets.json, json/hours_<month>.json (made by src/export_web.py). */
+   Data: json/summary.json, json/insights.json, json/bets.json, json/hours_<month>.json (made by src/export_web.py);
+   the same files for Ethereum in json/eth/. */
 
 const DESIGN = "2026-03", POOLS = ["all", "holdout"];
+// optionTrades: Deribit option trades used over the eight months (see the paper's data section)
+const COINS = { btc: { name: "Bitcoin", dir: "json/", optionTrades: "3.3m" }, eth: { name: "Ethereum", dir: "json/eth/", optionTrades: "1.6m" } };
+const coin = () => COINS[state.coin].name;
+const designed = () => state.coin === "btc";                 // only Bitcoin's March was used to design the test
 const monthName = m => m === "all" ? "all months" : m === "holdout" ? "the holdout months"
   : new Date(m + "-15T00:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "long", year: "numeric" });
 const monthShort = m => new Date(m + "-15T00:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "short", year: "2-digit" }).replace(" ", " ’");
 const monthList = () => Object.keys(S).filter(m => !POOLS.includes(m)).sort();
 const WINDOWS = { day: "Day", week: "Week", month: "Month", deadline: "Long-dated" };
-const state = { pick: "all", month: "all", kind: "all", window: "month", bet: null, hover: null, calcKind: "reach" };
+const state = { coin: "btc", pick: "all", month: "all", kind: "all", window: "month", bet: null, hover: null, calcKind: "reach" };
 let S, INS, BETS, HOURS = {};
+const DATA = {};
 const $ = id => document.getElementById(id);
 
 // ---------- small helpers ----------
@@ -97,9 +103,19 @@ function verdict(row) {
 
 // ---------- data ----------
 async function getJSON(p) { const r = await fetch(p); if (!r.ok) throw new Error(p + " " + r.status); return r.json(); }
-async function hours(month) {
-  if (!HOURS[month]) HOURS[month] = await getJSON(`json/hours_${month}.json`);
-  return HOURS[month];
+async function hours(month, c = state.coin) {
+  const key = c + "|" + month;
+  if (!HOURS[key]) HOURS[key] = await getJSON(`${COINS[c].dir}hours_${month}.json`);
+  return HOURS[key];
+}
+async function loadCoin(c) {
+  if (!DATA[c]) {
+    const d = COINS[c].dir;
+    const [s, ins, bets] = await Promise.all([getJSON(d + "summary.json"), getJSON(d + "insights.json"), getJSON(d + "bets.json")]);
+    DATA[c] = { S: s, INS: ins, BETS: bets };
+  }
+  state.coin = c;
+  ({ S, INS, BETS } = DATA[c]);
 }
 function rowsFor(series) {
   return series.t.map((t, i) => ({
@@ -111,10 +127,10 @@ const betById = (id, month = state.month) => BETS.find(b => b.condition_id === i
 
 // ---------- hero ----------
 async function hero() {
-  const h = await hours("2026-03");
+  const h = await hours("2026-03", "btc");                    // the opening example is always a Bitcoin bet
   // a bet in the middle of the price range, at an hour the crowd sits above the models
   let best = null;
-  for (const b of BETS.filter(b => b.month === "2026-03" && b.window === "month" && b.hours > 200)) {
+  for (const b of DATA.btc.BETS.filter(b => b.month === "2026-03" && b.window === "month" && b.hours > 200)) {
     const r = rowsFor(h[b.condition_id]);
     r.forEach((x, i) => {
       if (x.v > 0 && x.market > 25 && x.market < 60 && x.lower != null) {
@@ -166,10 +182,10 @@ function guide() {
 function facts() {
   const a = S.all, n = monthList().length;
   $("facts").innerHTML = [
-    [a.bets.toLocaleString("en-US"), "Bitcoin bets"],
+    [a.bets.toLocaleString("en-US"), `${coin()} bets`],
     [a.bet_hours.toLocaleString("en-US"), "bet-hours checked"],
-    ["3.3m", "option trades"],
-    [n, `months, ${n - 1} held back`],
+    [COINS[state.coin].optionTrades, "option trades"],
+    [n, designed() ? `months, ${n - 1} held back` : "months, all held back"],
   ].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("");
 }
 
@@ -238,6 +254,18 @@ function direction() {
   });
 }
 
+// "September, October and May": month names joined the way a person would write them
+const nameList = ms => { const w = ms.map(m => monthName(m).split(" ")[0]); return w.length < 2 ? w.join("") : `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}`; };
+
+// Which way the months lean, naming the smaller group so the sentence stays short
+function leanText(ms, low) {
+  const high = ms.filter(m => !low.includes(m));
+  if (!low.length) return "The crowd leans too high each time";
+  if (!high.length) return "The crowd leans too low each time";
+  return low.length <= high.length ? `But the direction changes: ${nameList(low)} leaned too low` :
+    `But the direction changes: most months leaned too low, while ${nameList(high)} leaned too high`;
+}
+
 // The share outside the models in every month, split by direction. Click a month to open it.
 function months() {
   const ms = monthList(), rows = ms.flatMap(m => {
@@ -246,8 +274,10 @@ function months() {
   });
   const worst = Math.max(...ms.map(m => S[m].outside_limits));
   const low = ms.filter(m => INS[m].direction.too_low > INS[m].direction.too_high);
+  $("monthsSub").textContent = "Share of bet-hours priced above (copper) or below (jade) all three realistic models, after costs. " +
+    (designed() ? "Only March was used to design the test." : "No Ethereum month was used to design the test.") + " Click a month to open it.";
   $("monthsTake").textContent = `In every month, about ${pct(worst)} or less is provable. ` +
-    (low.length ? `But the direction changes: ${low.map(m => monthName(m).split(" ")[0]).join(" and ")} leaned too low` : "The crowd leans too high each time");
+    leanText(ms, low);
   const x = { field: "label", type: "ordinal", sort: ms.map(monthShort), title: null, axis: { labelAngle: 0, labelColor: T.text, labelFontSize: 12.5, labelOverlap: false, labelExpr: "width < 480 ? slice(datum.label, 0, 3) : datum.label" } };
   const top = Math.max(...rows.map(r => r.s)), bottom = Math.min(...rows.map(r => r.s));
   draw("months", {
@@ -353,13 +383,13 @@ async function drawBet() {
 
   const lvl = [{ level: b.level, label: `Target ${usd(b.level)}` }];
   const lo = Math.min(b.level, ...rows.map(r => r.spot)), hi = Math.max(b.level, ...rows.map(r => r.spot));
-  $("spotTitle").textContent = `Bitcoin’s price against the bet’s target of ${usd(b.level)}. The bet ${b.kind === "reach" ? "pays if the blue line rises to" : "pays if the blue line falls to"} the dashed line.`;
+  $("spotTitle").textContent = `${coin()}’s price against the bet’s target of ${usd(b.level)}. The bet ${b.kind === "reach" ? "pays if the blue line rises to" : "pays if the blue line falls to"} the dashed line.`;
   draw("spotChart", {
     height: 150,
     layer: [
       { data: { values: rows }, mark: { type: "line", color: T.opt, strokeWidth: 1.6 },
         encoding: { x, y: { field: "spot", type: "quantitative", title: null, scale: { domain: [lo * 0.985, hi * 1.015] }, axis: { format: "$,.0f", tickCount: 4 } },
-                    tooltip: [{ field: "when", title: "Hour" }, { field: "spot", title: "Bitcoin", format: "$,.0f" }] } },
+                    tooltip: [{ field: "when", title: "Hour" }, { field: "spot", title: coin(), format: "$,.0f" }] } },
       { data: { values: lvl }, mark: { type: "rule", color: T.crowd, strokeDash: [5, 4], strokeWidth: 1.8 }, encoding: { y: { field: "level", type: "quantitative" } } },
       { data: { values: lvl }, mark: { type: "text", align: "right", dx: -2, dy: -8, color: T.crowd, fontWeight: 600 },
         encoding: { y: { field: "level", type: "quantitative" }, x: { value: { expr: "width" } }, text: { field: "label" } } },
@@ -367,7 +397,7 @@ async function drawBet() {
   });
 
   const n = v => (v == null ? "" : v.toFixed(1));
-  $("betTable").innerHTML = "<tr><th>Hour (UTC)</th><th>Crowd %</th><th>Models low</th><th>Models high</th><th>Limit low</th><th>Limit high</th><th>Textbook</th><th>Bitcoin</th><th>Verdict</th></tr>" +
+  $("betTable").innerHTML = `<tr><th>Hour (UTC)</th><th>Crowd %</th><th>Models low</th><th>Models high</th><th>Limit low</th><th>Limit high</th><th>Textbook</th><th>${coin()}</th><th>Verdict</th></tr>` +
     rows.map(r => `<tr><td>${r.when}</td><td>${n(r.market)}</td><td>${n(r.band_low)}</td><td>${n(r.band_high)}</td><td>${n(r.lower)}</td><td>${n(r.upper)}</td><td>${n(r.simple)}</td><td>${r.spot.toLocaleString("en-US")}</td><td>${r.l ? "provably off" : r.v > 0 ? "high" : r.v < 0 ? "low" : "in line"}</td></tr>`).join("");
 }
 
@@ -388,7 +418,7 @@ function readout(b, r, rows, latest) {
   $("roDl").innerHTML = cell("Realistic models", `${chance(r.band_low)}–${chance(r.band_high)}`) +
     cell("Options allow", r.lower == null ? "up to " + chance(r.upper) : `${chance(r.lower)}–${chance(r.upper)}`) +
     cell("Textbook formula", chance(r.simple)) + cell("Black–Scholes", chance(r.full)) +
-    cell("Bitcoin", usd(r.spot)) + cell("Distance to target", (100 * (b.level / r.spot - 1)).toFixed(1) + "%");
+    cell(coin(), usd(r.spot)) + cell("Distance to target", (100 * (b.level / r.spot - 1)).toFixed(1) + "%");
   const v2 = $("roV"); v2.className = "verdict " + v.cls; v2.innerHTML = `<i></i>${v.text}`;
   $("roOut").innerHTML = `<span class="badge">${pct(share, 0)} of this bet’s hours outside the models</span>`;
 }
@@ -531,7 +561,8 @@ function trading() {
   });
   const win = rows.find(r => r.lo > 0 && r.n >= 30);          // a handful of trades proves nothing
   $("tradeTake").textContent = win
-    ? `“${win.rule}” looks profitable here` + (S.all.intervals[`trading: ${win.k} | profit per trade (cents per $1 bet)`][1] <= 0 ? ", but over all months its interval includes zero" : "")
+    ? `“${win.rule}” looks profitable here` + (S.all.intervals[`trading: ${win.k} | profit per trade (cents per $1 bet)`][1] <= 0 ? ", but over all months its interval includes zero"
+      : ". With six rules tested across two coins, one such result can be luck, so treat it as a lead")
     : "No trading rule earns a profit you can tell apart from zero";
   draw("trading", {
     height: 200, data: { values: rows }, encoding: { y: { field: "label", type: "nominal", sort: null, title: null, axis: { labelColor: T.text, labelLimit: 240, labelFontSize: 12.5 } } },
@@ -661,7 +692,7 @@ const VIEWS = {
 let current = "overview";
 const painted = {};
 function paint() {
-  const key = state.month + "|" + document.documentElement.dataset.theme;
+  const key = state.coin + "|" + state.month + "|" + document.documentElement.dataset.theme;
   if (painted[current] === key) return;
   painted[current] = key;
   return VIEWS[current]();
@@ -676,8 +707,16 @@ function useMonth() {
 function setMonth(m) { state.pick = m; show(current, true); }
 function fillMonths() {
   const ms = monthList();
-  $("monthPick").innerHTML = `<option value="all">All ${ms.length} months together</option><option value="holdout">The ${ms.length - 1} holdout months</option><optgroup label="One month">` +
-    ms.map(m => `<option value="${m}">${monthName(m)}${m === DESIGN ? " (design)" : ""}</option>`).join("") + "</optgroup>";
+  if (!designed() && state.pick === "holdout") state.pick = "all";       // every Ethereum month is held out
+  $("monthPick").innerHTML = `<option value="all">All ${ms.length} months together</option>` +
+    (designed() ? `<option value="holdout">The ${ms.length - 1} holdout months</option>` : "") + `<optgroup label="One month">` +
+    ms.map(m => `<option value="${m}">${monthName(m)}${m === DESIGN && designed() ? " (design)" : ""}</option>`).join("") + "</optgroup>";
+}
+async function setCoin(c) {
+  await loadCoin(c);
+  $("coinPick").value = c;
+  fillMonths(); facts();
+  show(current, true);
 }
 function show(view, stay) {
   if (!VIEWS[view]) view = "overview";
@@ -686,9 +725,12 @@ function show(view, stay) {
   document.querySelectorAll(".view").forEach(v => (v.hidden = v.dataset.view !== view));
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.view === view));
   const sec = document.querySelector(`.view[data-view="${view}"]`);
-  $("pageTitle").textContent = sec.dataset.title;
-  $("pageSub").textContent = sec.dataset.sub + (view === "method" || view === "calc" ? "" : ` Showing ${monthName(state.month)}${state.month === DESIGN ? ", the design month" : ""}.`);
-  $("monthField").hidden = view === "method" || view === "calc";
+  const own = view === "method" || view === "calc";             // these two pages are about Bitcoin only
+  $("pageTitle").textContent = own ? sec.dataset.title : sec.dataset.title.replace("Bitcoin", coin());
+  $("pageSub").textContent = (own ? sec.dataset.sub : sec.dataset.sub.replace("Bitcoin", coin())) +
+    (own ? "" : ` Showing ${coin()}, ${monthName(state.month)}${state.month === DESIGN && designed() ? ", the design month" : ""}.`);
+  $("monthField").hidden = own;
+  $("coinField").hidden = own;
   if (!stay) window.scrollTo({ top: 0 });
   if (S) paint();
 }
@@ -697,6 +739,7 @@ window.addEventListener("hashchange", route);
 function themeLabel() { $("themeLbl").textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode"; }
 
 $("monthPick").addEventListener("change", e => setMonth(e.target.value));
+$("coinPick").addEventListener("change", e => setCoin(e.target.value).catch(err => console.error(err)));
 $("themeBtn").addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next; localStorage.setItem("theme", next); themeLabel();
@@ -716,7 +759,7 @@ $("cKind").addEventListener("click", e => {
 themeLabel();
 route();
 (async () => {
-  [S, INS, BETS] = await Promise.all([getJSON("json/summary.json"), getJSON("json/insights.json"), getJSON("json/bets.json")]);
+  await loadCoin("btc");
   fillMonths(); useMonth(); facts(); guide();
   await paint();
   await hero();

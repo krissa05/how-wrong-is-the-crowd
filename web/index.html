@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 <script src="https://cdn.jsdelivr.net/npm/vega@5.30.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/vega-lite@5.21.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/vega-embed@6.26.0"></script>
@@ -55,6 +55,7 @@
         <p id="pageSub"></p>
       </div>
       <div class="top-r">
+        <label class="field" id="coinField">Coin <select id="coinPick"><option value="btc">Bitcoin</option><option value="eth">Ethereum</option></select></label>
         <label class="field" id="monthField">Months shown <select id="monthPick"><option value="all">All months together</option></select></label>
       </div>
     </header>
@@ -91,7 +92,7 @@
 
         <article class="card c12">
           <div class="card-h"><div><h2 id="monthsTake">Month by month</h2>
-            <p class="sub">Share of bet-hours priced above (copper) or below (jade) all three realistic models, after costs. Only March was used to design the test. Click a month to open it.</p></div></div>
+            <p class="sub" id="monthsSub">Share of bet-hours priced above (copper) or below (jade) all three realistic models, after costs. Only March was used to design the test. Click a month to open it.</p></div></div>
           <div class="chart" id="months"></div>
         </article>
 
@@ -159,7 +160,7 @@
           <p class="sub">Share of bet-hours outside the realistic models, by type and length.</p>
           <div class="chart" id="heatmap"></div></article>
         <article class="card c7"><h2 id="dailyTake">Day by day</h2>
-          <p class="sub">Top: share of each day’s bet-hours outside the models. Bottom: Bitcoin’s daily range.</p>
+          <p class="sub">Top: share of each day’s bet-hours outside the models. Bottom: the coin’s daily price range.</p>
           <div class="chart" id="daily"></div><div class="chart" id="dailyBtc"></div></article>
         <article class="card c4"><h2>How far the crowd sits from the models</h2>
           <p class="sub">Crowd minus the middle of the model range, in points.</p>
@@ -235,14 +236,14 @@
       <div class="bento">
         <article class="card c8"><h2>The pipeline</h2>
           <ol class="steps">
-            <li><b>Collect</b><span>9.3 million Polymarket bet records, 3.3 million Deribit option trades, minute-by-minute Binance prices.</span></li>
-            <li><b>Read the bets</b><span>Names like “dip to 62k, March 16–22” become exact contracts. 13,759 of 13,764 winners match.</span></li>
-            <li><b>Model-free limits</b><span>Brown–Hobson–Rogers hedges: the cheapest portfolio that always pays at least the bet.</span></li>
+            <li><b>Collect</b><span>Polymarket bet records, 4.9 million Deribit option trades (3.3 million Bitcoin, 1.6 million Ethereum), minute-by-minute Binance prices.</span></li>
+            <li><b>Read the bets</b><span>Names like “dip to 62k, March 16–22” become exact contracts. 13,817 of 13,822 Bitcoin winners match, and every Ethereum reach or dip bet that can be checked.</span></li>
+            <li><b>Model-free limits</b><span>Brown–Hobson–Rogers hedges: the cheapest portfolio that always pays at least the bet, plus a weaker lower limit that holds even if prices jump.</span></li>
             <li><b>Option surface</b><span>An arbitrage-checked SVI curve every hour. Typical miss on the next hour’s trades: 0.64 vol points.</span></li>
             <li><b>Compare</b><span>Each bet-hour against the formula and the limits, after spread, option costs and locked cash.</span></li>
             <li><b>Realistic models</b><span>Heston, Bates and local volatility fitted hourly; 32,768 simulated paths per bet.</span></li>
             <li><b>Statistics</b><span>Block-bootstrap intervals over days, Brier scores, regression and a trading test.</span></li>
-            <li><b>Holdout</b><span>Built on March, then run unchanged on seven other months. Almost nothing was provable in any of them.</span></li>
+            <li><b>Holdout</b><span>Built on Bitcoin’s March, then run unchanged on seven other months and all eight Ethereum months. Almost nothing was provable in any of them.</span></li>
           </ol>
         </article>
         <article class="card c4"><h2>Words used here</h2>
@@ -264,6 +265,6 @@
   </main>
 </div>
 
-<script src="app.js?v=29"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>
