@@ -13,7 +13,7 @@
 
 \begin{document}
 
-\title{How Wrong Is the Crowd? Model-Free Option Bounds for Bitcoin Prediction Markets}
+\title{How Wrong Is the Crowd? Model-Free Option Bounds for Bitcoin and Ethereum Prediction Markets}
 
 \author{\IEEEauthorblockN{Krissa Gandhi}
 \IEEEauthorblockA{\textit{Ahmedabad University}\\
@@ -24,29 +24,31 @@ Ahmedabad, India\\
 \maketitle
 
 \begin{abstract}
-Prediction markets let traders bet on whether Bitcoin will reach, or dip to, a price level before a deadline. Such bets are routinely described as mispriced when their prices differ from a textbook barrier-option formula, but that conclusion depends on the formula being correct. This paper prices 1,463 Polymarket touch bets every hour from September 2025 to April 2026 against three benchmarks built from Deribit option prices: model-free bounds that hold for every continuous-price model, the range spanned by three calibrated models (Heston, Bates and local volatility), and Black--Scholes. The method was designed on one month, March 2026, and then applied with unchanged settings to the other seven. In those holdout months the mean absolute gap from the textbook formula is 2.28 cents per dollar, yet only 0.002 cents of it lies outside the model-free bounds after trading costs, and 0.2\% of bet-hours violate the bounds; no single month exceeds 0.33\%. Against the calibrated models, 16.3\% of bet-hours are mispriced. Most of those are too expensive, but the direction is not stable: in January 2026, 91\% of them were too cheap. The market forecasts outcomes as well as the models, and no trading rule earns a pooled profit distinguishable from zero. The apparent inefficiency of these markets is therefore mostly a statement about the benchmark model rather than about the crowd.
+Prediction markets let traders bet on whether Bitcoin or Ethereum will reach, or dip to, a price level before a deadline. Such bets are routinely described as mispriced when their prices differ from a textbook barrier-option formula, but that conclusion depends on the formula being correct. This paper prices 1,511 Polymarket Bitcoin touch bets every hour from September 2025 to April 2026 against three benchmarks built from Deribit option prices: model-free bounds that hold for every continuous-price model, the range spanned by three calibrated models (Heston, Bates and local volatility), and Black--Scholes. The method was designed on one month, March 2026, and then applied with unchanged settings to the other seven months and to 1,226 Ethereum bets over all eight. In the Bitcoin holdout months the mean absolute gap from the textbook formula is 2.28 cents per dollar, yet only 0.002 cents of it lies outside the model-free bounds after trading costs, and 0.2\% of bet-hours violate the bounds; no single month exceeds 0.32\%. Every Bitcoin violation lies above the upper bound, which holds even when prices jump. Against the calibrated models, 16.4\% of bet-hours are mispriced. Most of those are too expensive, but the direction is not stable: in January 2026, 90\% of them were too cheap. Ethereum gives the same picture, with 0.3\% of bet-hours outside the bounds and 13.3\% outside the models, split almost evenly between too high and too low. The market forecasts outcomes as well as the models. No Bitcoin trading rule earns a profit distinguishable from zero; on Ethereum, trading against the model band earns 4.7 cents per trade [1.6, 8.4], a lead that later data must confirm. The apparent inefficiency of these markets is therefore mostly a statement about the benchmark model rather than about the crowd.
 \end{abstract}
 
 \begin{IEEEkeywords}
-prediction markets, barrier options, model-free bounds, robust hedging, volatility surface, Bitcoin, market efficiency, block bootstrap
+prediction markets, barrier options, model-free bounds, robust hedging, volatility surface, Bitcoin, Ethereum, market efficiency, block bootstrap
 \end{IEEEkeywords}
 
 \section{Introduction}
 \IEEEPARstart{P}{rediction} markets are widely regarded as efficient aggregators of dispersed beliefs \cite{wz04, manski06}. When the event being traded is the path of a financial asset, a sharper test is available: the same event can also be priced from the options market. A contract that pays \$1 if Bitcoin \emph{touches} a level $B$ before time $T$ is a one-touch digital option. Under geometric Brownian motion it has a closed-form price \cite{bs73, rr91}, and comparing market prices with that formula produces large apparent mispricings.
 
-The difficulty is that the formula is a single model. Bitcoin options exhibit a pronounced volatility smile and term structure, and touch prices are highly sensitive to both. A deviation from Black--Scholes therefore conflates two effects: genuine mispricing by the crowd, and misspecification of the benchmark. This paper separates them. Using only traded option prices, it constructs the robust bounds of Brown, Hobson and Rogers \cite{bhr01, hobson98}, which every model with continuous price paths must respect. A price outside these bounds, net of costs, admits a model-free arbitrage. A price inside them can be rationalised by some model. Between these extremes, three standard models calibrated to the same options define a ``reasonable'' range.
+The difficulty is that the formula is a single model. Bitcoin and Ethereum options exhibit a pronounced volatility smile and term structure, and touch prices are highly sensitive to both. A deviation from Black--Scholes therefore conflates two effects: genuine mispricing by the crowd, and misspecification of the benchmark. This paper separates them. Using only traded option prices, it constructs the robust bounds of Brown, Hobson and Rogers \cite{bhr01, hobson98}, which every model with continuous price paths must respect, and adds a weaker lower bound that also holds when prices jump. A price outside these bounds, net of costs, admits a model-free arbitrage. A price inside them can be rationalised by some model. Between these extremes, three standard models calibrated to the same options define a ``reasonable'' range.
 
 The contributions of this paper are as follows.
 \begin{enumerate}
-\item An hourly, look-ahead-free comparison of 127,645 bet-hours of Polymarket touch bets over eight months with model-free bounds and three calibrated models.
-\item A decomposition of the reported gap from the textbook formula into a component that is provably real and a component attributable to model choice.
-\item Inference that respects the common Bitcoin path through a moving-block bootstrap \cite{kunsch89}, together with proper scoring of forecasts \cite{brier50}, an executable trading test and seven holdout months.
+\item An hourly, look-ahead-free comparison of 189,775 bet-hours of Polymarket touch bets on Bitcoin and Ethereum over eight months with model-free bounds and three calibrated models.
+\item A decomposition of the reported gap from the textbook formula into a component that is provably real and a component attributable to model choice, and a jump-robust lower bound showing that no Bitcoin violation depends on the assumption that prices move continuously.
+\item Inference that respects the common Bitcoin path through a moving-block bootstrap \cite{kunsch89}, together with proper scoring of forecasts \cite{brier50}, an executable trading test, seven Bitcoin holdout months and eight Ethereum months, none of which informed the design.
 \end{enumerate}
 
-The remainder of the paper is organised as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:data} describes the data, Section~\ref{sec:method} presents the methodology, Section~\ref{sec:results} reports results, Section~\ref{sec:holdout} reports the holdout, and Sections~\ref{sec:limits}--\ref{sec:conclusion} discuss limitations and conclude.
+The remainder of the paper is organised as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:data} describes the data, Section~\ref{sec:method} presents the methodology, Section~\ref{sec:results} reports results, Section~\ref{sec:holdout} reports the holdout, Section~\ref{sec:eth} applies the method to Ethereum, and Sections~\ref{sec:limits}--\ref{sec:conclusion} discuss limitations and conclude.
 
 \section{Related Work}\label{sec:related}
 \textit{Prediction markets.} Wolfers and Zitzewitz \cite{wz04} survey the evidence that prediction-market prices are good forecasts, while Manski \cite{manski06} shows that prices need not equal mean beliefs when traders are heterogeneous. Snowberg and Wolfers \cite{sw10} document the favourite--long-shot bias, in which low-probability outcomes are systematically overpriced; Section~\ref{sec:results} finds a similar pattern relative to the calibrated models.
+
+\textit{Prediction markets against options.} Two recent studies compare Polymarket's Bitcoin bets with option prices. Portnaya \cite{portnaya26} studies three ``above'' markets from 2023 and finds them 5.6 to 6.3 percentage points more expensive than Binance options imply. Fabi, Marf\`e, Ruffo and Sch\"onleber \cite{fmrs26} study 255 bets from March 2024 to May 2025 and report systematic mispricing, largest for reach and dip bets, which they price with the reflection principle for Brownian motion. That benchmark is the single-volatility formula whose misspecification this paper separates from the crowd's errors.
 
 \textit{Option-implied probabilities.} Breeden and Litzenberger \cite{bl78} show that the risk-neutral density is recoverable from the second strike derivative of call prices. Digital prices, and the lower bound in this paper, use the first derivative. Smile parameterisations such as SVI \cite{gatheral04, gj14} make this derivative stable and free of static arbitrage.
 
@@ -56,20 +58,20 @@ The remainder of the paper is organised as follows. Section~\ref{sec:related} re
 
 \section{Data}\label{sec:data}
 \subsection{Prediction-Market Bets}
-Polymarket trades are taken from the public TimeSeventeen/Polymarket-v1 dataset (CC-BY 4.0) at a pinned revision. A parser maps market identifiers such as \texttt{will-bitcoin-dip-to-62k-march-16-22} to a contract $(\text{direction}, B, t_0, T)$, with times in New York local time across the daylight-saving change. Of 14,389 target bets over the eight months, 14,330 parse (99.6\%). For 13,759 of the 13,764 that can be checked against Binance one-minute prices, the winner implied by the price path matches the recorded resolution, which validates both the parser and the settlement convention. The five exceptions are borderline: two bets opened after the price had already passed their level, one level was touched to the cent (\$60,000.00) but not counted, and two end-of-period bets saw the price cross the level within the settlement minute.
+Polymarket trades are taken from the public TimeSeventeen/Polymarket-v1 dataset (CC-BY 4.0) at a pinned revision. A parser maps market identifiers such as \texttt{will-bitcoin-dip-to-62k-march-16-22} to a contract $(\text{direction}, B, t_0, T)$, with times in New York local time across the daylight-saving change. Of 14,389 Bitcoin target bets over the eight months, all but one parse. For 13,817 of the 13,822 that can be checked against Binance one-minute prices, the winner implied by the price path matches the recorded resolution, which validates both the parser and the settlement convention. The five exceptions are borderline: two bets opened after the price had already passed their level, one level was touched to the cent (\$60,000.00) but not counted, and two end-of-period bets saw the price cross the level within the settlement minute. The same parser reads all 13,806 Ethereum target bets. Every Ethereum reach and dip bet that can be checked matches its recorded winner; six ``above'' bets, which this study does not use, do not.
 
 For each bet and hour $H$, the market price $m$ is the mean of the last ten orders in $[H-1\,\mathrm{h}, H)$. An hour is retained only if it contains at least three orders, and bets whose level has already been touched are removed.
 
 \subsection{Options}
-Deribit Bitcoin options provide 3.3 million trades over the eight months. For each hour and expiry, an SVI smile \cite{gatheral04}
+Deribit Bitcoin options provide 3.3 million trades over the eight months, and Ethereum options 1.6 million. For each hour and expiry, an SVI smile \cite{gatheral04}
 \begin{equation}
 w(k) = a + b\left\{\rho\,(k-m) + \sqrt{(k-m)^2+\sigma^2}\right\}
 \label{eq:svi}
 \end{equation}
-is fitted to total implied variance $w$ as a function of log-moneyness $k$, using only trades from the preceding 12 hours. Penalty terms enforce the absence of butterfly and calendar arbitrage \cite{gj14}. On the following hour's trades, which the fit has not seen, the median absolute error in March is 0.68 volatility points, against 3.03 for a flat volatility per expiry. Over the seven holdout months the figures are 0.64 and 2.38, with monthly values between 0.48 and 0.94.
+is fitted to total implied variance $w$ as a function of log-moneyness $k$, using only trades from the preceding 12 hours. Penalty terms enforce the absence of butterfly and calendar arbitrage \cite{gj14}. On the following hour's trades, which the fit has not seen, the median absolute error in March is 0.68 volatility points, against 3.03 for a flat volatility per expiry. Over the seven holdout months the figures are 0.64 and 2.38, with monthly values between 0.48 and 0.94. Ethereum smiles fit less tightly: monthly medians run from 0.67 to 1.19 points, against 1.74 to 3.48 for a flat volatility.
 
 \subsection{Sample}
-After filtering, the sample contains 127,645 bet-hours across 1,463 bets with day, week, month and long-dated horizons. March 2026, the design month, contributes 27,055 bet-hours across 553 bets; the seven holdout months contribute 100,721 bet-hours across 978 bets. (Some bets span months, and the few hours shared by adjacent months are counted once.) Day bets are listed only in March and April. Bitcoin traded between roughly \$126,000 and \$60,000 over the period.
+After filtering, the Bitcoin sample contains 129,102 bet-hours across 1,511 bets with day, week, month and long-dated horizons. March 2026, the design month, contributes 27,055 bet-hours across 553 bets; the seven holdout months contribute 102,178 bet-hours across 1,026 bets. (Some bets span months, and the few hours shared by adjacent months are counted once.) Day bets are listed only in March and April. Bitcoin traded between roughly \$126,000 and \$60,000 over the period. The Ethereum sample contains 60,673 bet-hours across 1,226 bets, and Ethereum traded between roughly \$4,770 and \$1,750.
 
 \section{Methodology}\label{sec:method}
 \subsection{Benchmark Formulas}
@@ -95,7 +97,12 @@ For the lower bound, take options expiring at or before $T$: a digital $D(B)$ pa
 P_{\text{touch}}(B) \;\ge\; \ell \equiv D(B) + \max_{y<B}\frac{C(B)-P(y)}{B-y}.
 \label{eq:lower}
 \end{equation}
-Dip bets are the mirror image. The upper bound \eqref{eq:upper} survives jumps; the lower bound \eqref{eq:lower} does not. Because no listed option expires inside a one-day window, day bets have only an upper bound.
+Dip bets are the mirror image. The upper bound \eqref{eq:upper} survives jumps; the lower bound \eqref{eq:lower} does not. A weaker lower bound does. For a reach bet, if the price closes above $B$ at any option expiry $t \le T$, the level must have been crossed by then, however the price got there, so a digital paying at $S_t > B$ never pays more than the bet. Hence, in every model, with or without jumps,
+\begin{equation}
+P_{\text{touch}}(B) \;\ge\; \ell_J \equiv \max_{t \le T} D_t(B),
+\label{eq:jump}
+\end{equation}
+with $D_t(B)$ read from the smile of expiry $t$ and $\ell_J \le \ell$. Because no listed option expires inside a one-day window, day bets have only an upper bound.
 
 \subsection{Transaction Costs and Decomposition}
 A violation is exploitable only net of costs $c$, which comprise half the Polymarket bid--ask spread estimated from buy and sell orders in the hour, one cent for trading the hedging options, and 4\% per year on the cash that a position locks until settlement. Locked cash dominates for long-dated bets. With $s$ the reflection price \eqref{eq:refl} and $o = m - \operatorname{clip}(m, \ell, u)$ the distance outside the bounds,
@@ -112,7 +119,7 @@ Each hour, the Heston model \cite{heston93}
 \end{equation}
 with $d\langle W,Z\rangle_t = \rho\,dt$, and its extension with log-normal jumps by Bates \cite{bates96}, are fitted to a grid of SVI implied volatilities across all expiries. Prices are computed with the Lewis formula \cite{lewis01}. The long-run variance $\theta_t$ is piecewise constant between expiries \cite{mn03}, so both models match the term structure. Local volatility is obtained by applying Dupire's formula \cite{dupire94} to the SVI surface. Touch probabilities are estimated from 32,768 antithetic Monte Carlo paths with full-truncation Euler steps, and the extremum between steps is sampled exactly from the Brownian bridge so that coarse steps do not miss touches.
 
-The \emph{model band} is the minimum to maximum of the three model prices, widened by two Monte Carlo standard errors. Table~\ref{tab:fit} reports calibration quality; Heston's smile is too rigid for Bitcoin, which motivates using the range of all three models rather than any single one.
+The \emph{model band} is the minimum to maximum of the three model prices, widened by two Monte Carlo standard errors. Table~\ref{tab:fit} reports calibration quality; Heston's smile is too rigid for Bitcoin, which motivates using the range of all three models rather than any single one. On Ethereum the median errors are 1.88, 1.21 and 1.04 points.
 
 \begin{table}[!t]
 \caption{Calibration Error Against Option Prices (Volatility Points)}
@@ -125,42 +132,43 @@ Model & Median & 90th pct. & Median & 90th pct.\\
 \hline
 Heston & 1.68 & 2.07 & 1.56 & 2.18\\
 Bates & 1.10 & 1.67 & 0.98 & 1.67\\
-Local volatility & 1.14 & 1.51 & 0.79 & 1.38\\
+Local volatility & 1.14 & 1.51 & 0.79 & 1.37\\
 \hline
 \end{tabular}
 \end{table}
 
 \subsection{Statistical Inference}
-All bets share one Bitcoin path, so bet-hours on the same day are strongly dependent and conventional standard errors would be far too narrow. Every interval in this paper is a 95\% percentile interval from a moving-block bootstrap \cite{kunsch89} over calendar days, with 7-day blocks and 2,000 resamples. Statistics are computed as ratios of daily sums so that each resample respects the daily weighting. Block lengths of 1, 3 and 14 days give similar intervals.
+All bets on one coin share one price path, so bet-hours on the same day are strongly dependent and conventional standard errors would be far too narrow. Every interval in this paper is a 95\% percentile interval from a moving-block bootstrap \cite{kunsch89} over calendar days, with 7-day blocks and 2,000 resamples. Statistics are computed as ratios of daily sums so that each resample respects the daily weighting. Block lengths of 1, 3 and 14 days give similar intervals.
 
 Forecast accuracy is measured by the Brier score \cite{brier50}, $\mathrm{BS} = N^{-1}\sum_i (p_i - y_i)^2$, using one price per resolved bet: 6 hours before expiry for day bets and 5 days before for longer bets. The trading test enters at the next hourly price after a signal, pays half the spread, takes one position per bet and holds to settlement.
 
 \section{Results}\label{sec:results}
 \subsection{Almost Nothing Is Provably Mispriced}
-Table~\ref{tab:headline} reports the headline results. In March the mean absolute distance from the reflection formula is 2.84 cents per dollar, but only 0.002 cents of it lies outside the model-free bounds once costs are paid. The holdout months give 2.28 and 0.002 cents. Before costs, 9.6\% of March bet-hours and 19.4\% of holdout bet-hours sit outside the bounds; costs remove almost all of them, and the charge for locked cash matters most for long-dated bets. As a consistency check, the calibrated model prices lie inside the model-free bounds in 99.6\% of March and 98.5\% of holdout bet-hours.
+Table~\ref{tab:headline} reports the headline results; its last column, for Ethereum, is discussed in Section~\ref{sec:eth}. In March the mean absolute distance from the reflection formula is 2.84 cents per dollar, but only 0.002 cents of it lies outside the model-free bounds once costs are paid. The holdout months give 2.28 and 0.002 cents. Before costs, 9.6\% of March bet-hours and 19.3\% of holdout bet-hours sit outside the bounds; costs remove almost all of them, and the charge for locked cash matters most for long-dated bets. As a consistency check, the calibrated model prices lie inside the model-free bounds in 99.6\% of March and 98.5\% of holdout bet-hours. Every Bitcoin violation after costs lies above the upper bound, which needs no assumption about jumps: in all eight months no bet-hour is below even the no-jump lower bound \eqref{eq:lower}, so the jump-robust bound \eqref{eq:jump} changes nothing.
 
-\begin{table}[!t]
+\begin{table*}[!t]
 \caption{Headline Results With 95\% Block-Bootstrap Intervals}
 \label{tab:headline}
 \centering
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lcc}
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{lccc}
 \hline
-& March 2026 & Other seven months\\
-& (design) & (holdout)\\
+& \multicolumn{2}{c}{Bitcoin} & Ethereum\\
+& March 2026 & Seven months & Eight months\\
+& (design) & (holdout) & (holdout)\\
 \hline
-Mean $|m-s|$ (cents) & 2.84 [2.60, 3.06] & 2.28 [2.06, 2.49]\\
-Certainly real (cents) & 0.002 [0.001, 0.004] & 0.002 [0.001, 0.003]\\
-Outside bounds (\%) & 0.1 [0.1, 0.2] & 0.2 [0.1, 0.3]\\
-Outside model band (\%) & 11.6 [10.2, 13.2] & 16.3 [13.9, 18.7]\\
-\quad of which too high (\%) & 81 [75, 89] & 70 [59, 79]\\
-Differs from BS (\%) & 41.1 [35.1, 50.1] & 43.8 [40.2, 47.7]\\
+Mean $|m-s|$ (cents) & 2.84 [2.60, 3.06] & 2.28 [2.07, 2.49] & 1.95 [1.79, 2.12]\\
+Certainly real (cents) & 0.002 [0.001, 0.004] & 0.002 [0.001, 0.003] & 0.017 [0.007, 0.033]\\
+Outside bounds (\%) & 0.1 [0.1, 0.2] & 0.2 [0.1, 0.3] & 0.3 [0.2, 0.5]\\
+Outside model band (\%) & 11.6 [10.2, 13.2] & 16.4 [14.0, 18.7] & 13.3 [11.2, 15.5]\\
+\quad of which too high (\%) & 81 [75, 89] & 70 [58, 78] & 52 [41, 64]\\
+Differs from BS (\%) & 41.1 [35.1, 50.1] & 44.0 [40.5, 47.8] & 40.5 [36.7, 44.4]\\
 \hline
-\multicolumn{3}{p{0.92\columnwidth}}{\footnotesize All shares are of bet-hours and are net of transaction costs. $m$: market price; $s$: reflection formula \eqref{eq:refl}; BS: exact Black--Scholes \eqref{eq:bs}.}
+\multicolumn{4}{p{0.82\textwidth}}{\footnotesize All shares are of bet-hours and are net of transaction costs. $m$: market price; $s$: reflection formula \eqref{eq:refl}; BS: exact Black--Scholes \eqref{eq:bs}.}
 \end{tabular}
-\end{table}
+\end{table*}
 
-Fig.~\ref{fig:ladder} shows how the share of bet-hours flagged as mispriced falls as the benchmark becomes less model-dependent: in the holdout months, from 42.8\% against the reflection formula to 0.2\% against the model-free bounds. Fig.~\ref{fig:example} illustrates a single bet: the market tracks the reflection formula and stays inside the bounds throughout, but frequently sits just above the model band.
+Fig.~\ref{fig:ladder} shows how the share of bet-hours flagged as mispriced falls as the benchmark becomes less model-dependent: in the holdout months, from 43.0\% against the reflection formula to 0.2\% against the model-free bounds. Fig.~\ref{fig:example} illustrates a single bet: the market tracks the reflection formula and stays inside the bounds throughout, but frequently sits just above the model band.
 
 \begin{figure}[!t]
 \centering
@@ -177,10 +185,10 @@ Fig.~\ref{fig:ladder} shows how the share of bet-hours flagged as mispriced fall
 \end{figure}
 
 \subsection{Under Standard Models, the Direction Varies}
-The model band is narrow, 0.8--0.9 cents wide at the median against 6.5 cents (holdout) and 15.1 cents (March) for the bounds. After costs, 11.6\% of March bet-hours lie outside it, 81\% of them above every model; in the holdout the figures are 16.3\% and 70\%. Table~\ref{tab:types} shows that the aggregate hides two opposite patterns. Long-dated reach bets, such as Bitcoin reaching \$150,000 by the end of 2025, are the most overpriced: 29\% of their holdout bet-hours lie above every model. Week and month dip bets lean the other way and are more often cheap than expensive in the holdout. Fig.~\ref{fig:longshots} shows that cheap bets carry the largest relative premium: in the holdout, bets below 2 cents trade at 2.1 times the model value and bets of 2--5 cents at 1.5 times, while bets above 10 cents trade within 5\% of it. The ratio for bets below 5 cents exceeds one in every month, from 1.1 in January to 2.4 in April. This resembles the favourite--long-shot bias of betting markets \cite{sw10}, although below 2 cents the difference is almost always smaller than trading costs. It remains a statement about the models rather than a proof, since a model with fatter tails could close the gap.
+The model band is narrow, 0.8--0.9 cents wide at the median against 6.7 cents (holdout) and 15.1 cents (March) for the bounds. After costs, 11.6\% of March bet-hours lie outside it, 81\% of them above every model; in the holdout the figures are 16.4\% and 70\%. Table~\ref{tab:types} shows that the aggregate hides two opposite patterns. Long-dated reach bets, such as Bitcoin reaching \$150,000 by the end of 2025, are the most overpriced: 29\% of their holdout bet-hours lie above every model. Week and month dip bets lean the other way and are more often cheap than expensive in the holdout. Fig.~\ref{fig:longshots} shows that cheap bets carry the largest relative premium: in the holdout, bets below 2 cents trade at 2.1 times the model value and bets of 2--5 cents at 1.4 times, while bets above 10 cents trade within 5\% of it. The ratio for bets below 5 cents exceeds one in every month, from 1.1 in January to 2.4 in April. This resembles the favourite--long-shot bias of betting markets \cite{sw10}, although below 2 cents the difference is almost always smaller than trading costs. It remains a statement about the models rather than a proof, since a model with fatter tails could close the gap.
 
 \begin{table}[!t]
-\caption{Share of Bet-Hours Priced Above and Below Every Model, by Bet Type (\%, After Costs)}
+\caption{Share of Bitcoin Bet-Hours Priced Above and Below Every Model, by Bet Type (\%, After Costs)}
 \label{tab:types}
 \centering
 \setlength{\tabcolsep}{3pt}
@@ -190,15 +198,15 @@ The model band is narrow, 0.8--0.9 cents wide at the median against 6.5 cents (h
 Type & Horizon & Hrs & High & Low & Hrs & High & Low & Bounds\\
 \hline
 Reach & Day & 2,402 & 13.0 & 3.7 & 2,077 & 13.6 & 3.1 & 0.24\\
-Reach & Week & 2,396 & 7.6 & 1.3 & 11,346 & 7.0 & 3.4 & 0.78\\
+Reach & Week & 2,396 & 7.6 & 1.3 & 12,082 & 6.9 & 3.6 & 0.74\\
 Reach & Month & 5,147 & 3.2 & 0.1 & 25,503 & 7.5 & 1.5 & 0.01\\
 Reach & Long & 3,437 & 17.1 & 0.3 & 19,594 & 29.3 & 0.2 & 0.07\\
 Dip & Day & 2,461 & 10.7 & 3.8 & 2,156 & 11.8 & 2.3 & 0.09\\
-Dip & Week & 2,724 & 4.4 & 11.3 & 9,403 & 3.4 & 16.2 & 0.15\\
+Dip & Week & 2,724 & 4.4 & 11.3 & 10,124 & 3.9 & 16.1 & 0.21\\
 Dip & Month & 5,692 & 7.0 & 0.9 & 20,771 & 4.8 & 10.1 & 0.18\\
 Dip & Long & 2,796 & 18.2 & 0.1 & 9,871 & 12.4 & 3.7 & 0.02\\
 \hline
-\multicolumn{2}{l}{All} & 27,055 & 9.4 & 2.2 & 100,721 & 11.4 & 4.9 & 0.16\\
+\multicolumn{2}{l}{All} & 27,055 & 9.4 & 2.2 & 102,178 & 11.4 & 5.0 & 0.17\\
 \hline
 \multicolumn{9}{p{0.93\columnwidth}}{\footnotesize ``Hrs'': bet-hours; ``Bounds'': outside the model-free bounds in either direction. Long: bets with a fixed deadline, such as 31 December 2025.}
 \end{tabular}
@@ -212,16 +220,16 @@ Dip & Long & 2,796 & 18.2 & 0.1 & 9,871 & 12.4 & 3.7 & 0.02\\
 \end{figure}
 
 \subsection{Forecast Accuracy}
-On 396 resolved March bets, the Brier scores are 0.037 for the market, Black--Scholes and local volatility, and 0.038 and 0.039 for Heston and Bates. On 744 resolved holdout bets the market scores 0.059 and the five benchmarks between 0.058 and 0.060. Every difference from the market lies within $\pm 0.006$ and every interval spans zero. The prices are also well calibrated. Taking the first price of each of the 1,437 settled bets at each price level over all eight months, prices averaging 15, 27, 42, 57 and 71 cents paid off 15\%, 27\%, 40\%, 58\% and 73\% of the time. The crowd therefore forecasts outcomes as well as the option-implied models.
+On 396 resolved March bets, the Brier scores are 0.037 for the market, Black--Scholes and local volatility, and 0.038 and 0.039 for Heston and Bates. On 783 resolved holdout bets the market scores 0.065 and the five benchmarks between 0.064 and 0.066. No difference from the market exceeds 0.003 and every interval spans zero. The prices are also well calibrated. Taking the first price of each of the 1,485 settled Bitcoin bets at each price level over all eight months, prices averaging 15, 27, 42, 57 and 71 cents paid off 15\%, 27\%, 41\%, 58\% and 73\% of the time. The crowd therefore forecasts outcomes as well as the option-implied models.
 
 \subsection{Determinants of the Gap}
-Regressing the absolute gap on bet characteristics shows that each doubling of the time remaining adds 0.16 cents [0.13, 0.19] in March and 0.26 cents [0.22, 0.31] in the holdout. Each standard deviation of distance between the level and the current price removes 0.23 cents [0.16, 0.34] and 0.12 cents [0.08, 0.21] respectively. Weekends and trading activity have no measurable effect in either sample.
+Regressing the absolute gap on bet characteristics shows that each doubling of the time remaining adds 0.16 cents [0.13, 0.19] in March and 0.26 cents [0.21, 0.30] in the holdout. Each standard deviation of distance between the level and the current price removes 0.23 cents [0.16, 0.34] and 0.12 cents [0.08, 0.21] respectively. Weekends and trading activity have no measurable effect in either sample.
 
 \subsection{Tradability}
-Table~\ref{tab:trading} reports the trading test. None of the three rules earns a profit distinguishable from zero in March, in the holdout, or over all eight months.
+Table~\ref{tab:trading} reports the trading test for Bitcoin. None of the three rules earns a profit distinguishable from zero in March, in the holdout, or over all eight months.
 
 \begin{table}[!t]
-\caption{Trading Test: Profit per \$1 Bet (Cents) With 95\% Intervals}
+\caption{Bitcoin Trading Test: Profit per \$1 Bet (Cents) With 95\% Intervals}
 \label{tab:trading}
 \centering
 \setlength{\tabcolsep}{2pt}
@@ -229,12 +237,12 @@ Table~\ref{tab:trading} reports the trading test. None of the three rules earns 
 \hline
 Signal & March & Holdout & All months\\
 \hline
-Outside model band & $-2.3$ [$-6.3$, 1.3] & 2.8 [$-1.7$, 7.9] & 1.0 [$-2.2$, 4.7]\\
-\quad trades & 298 & 558 & 840\\
-Outside bounds & 1.0 [$-3.2$, 3.4] & 0.6 [$-6.4$, 6.5] & 0.7 [$-4.5$, 5.0]\\
-\quad trades & 22 & 57 & 79\\
-Off reflection & 1.6 [$-1.3$, 4.0] & $-0.3$ [$-4.2$, 3.2] & 0.4 [$-2.5$, 3.0]\\
-\quad trades & 368 & 693 & 1,042\\
+Outside model band & $-2.3$ [$-6.3$, 1.3] & 3.4 [$-1.0$, 8.4] & 1.5 [$-1.8$, 5.1]\\
+\quad trades & 298 & 594 & 876\\
+Outside bounds & 1.0 [$-3.2$, 3.4] & 0.8 [$-5.5$, 6.0] & 0.8 [$-3.8$, 4.8]\\
+\quad trades & 22 & 64 & 86\\
+Off reflection & 1.6 [$-1.3$, 4.0] & $-0.4$ [$-4.3$, 3.0] & 0.3 [$-2.6$, 2.8]\\
+\quad trades & 368 & 735 & 1,084\\
 \hline
 \multicolumn{4}{p{0.93\columnwidth}}{\footnotesize Entry at the next hourly price after the signal, half-spread paid, one position per bet, held to settlement.}
 \end{tabular}
@@ -243,11 +251,11 @@ Off reflection & 1.6 [$-1.3$, 4.0] & $-0.3$ [$-4.2$, 3.2] & 0.4 [$-2.5$, 3.0]\\
 \section{Out-of-Sample Validation}\label{sec:holdout}
 All design choices were fixed on March 2026. The same analysis was first run on February 2026, and six further months were added afterwards to widen the sample: September 2025 to January 2026 and April 2026. No model, cost or threshold setting was changed. Fig.~\ref{fig:holdout} shows each month separately.
 
-\textit{What holds.} In every month at most 0.33\% of bet-hours lie outside the bounds, through a rally to \$126,000, a fall to \$60,000 and calmer periods between.
+\textit{What holds.} In every month at most 0.32\% of Bitcoin bet-hours lie outside the bounds, through a rally to \$126,000, a fall to \$60,000 and calmer periods between.
 
-\textit{What varies.} The share outside the model band ranges from 9.2\% (December) to 26.6\% (October). In seven of the eight months most of these prices are too high. January is the exception: 91\% are too low. Three-quarters of these are dip bets, and the median distance below the band is 2.7 cents. Looking at this after the fact, two explanations are possible. Option prices may embed a premium for crash risk that bettors do not pay, or bettors may have been too optimistic; the data cannot separate them.
+\textit{What varies.} The share outside the model band ranges from 9.1\% (December) to 26.6\% (October). In seven of the eight months most of these prices are too high. January is the exception: 90\% are too low. Three-quarters of these are dip bets, and the median distance below the band is 2.7 cents. Looking at this after the fact, two explanations are possible. Option prices may embed a premium for crash risk that bettors do not pay, or bettors may have been too optimistic; the data cannot separate them.
 
-\textit{An unconfirmed lead.} In February, trading outside the bounds won all 9 trades, at 7.1 cents each. With all seven holdout months the same rule earns 0.6 cents [$-6.4$, 6.5] over 57 trades, so the February profit did not persist. Single months mislead in both directions. Trading against the model band earned 21.6 cents [8.9, 35.0] in November, when Bitcoin fell from about \$110,000 to below \$90,000, but lost 8.0 cents [1.6, 20.3] in December and 6.2 cents [1.7, 12.2] in January.
+\textit{An unconfirmed lead.} In February, trading outside the bounds won all 9 trades, at 7.1 cents each. With all seven holdout months the same rule earns 0.8 cents [$-5.5$, 6.0] over 64 trades, so the February profit did not persist. Single months mislead in both directions. Trading against the model band earned 21.6 cents [8.9, 35.0] in November, when Bitcoin fell from about \$110,000 to below \$90,000, but lost 8.0 cents [1.6, 20.3] in December.
 
 \begin{figure}[!t]
 \centering
@@ -256,14 +264,25 @@ All design choices were fixed on March 2026. The same analysis was first run on 
 \label{fig:holdout}
 \end{figure}
 
+\section{Ethereum}\label{sec:eth}
+Polymarket lists the same reach and dip bets on Ethereum, and Deribit lists Ethereum options, so the method runs on a second coin with nothing changed. No Ethereum month was examined while the method was designed, so all eight are holdout months. The last column of Table~\ref{tab:headline} gives the headline results.
+
+\textit{The bounds hold.} After costs, 0.3\% of Ethereum bet-hours lie outside the bounds, and no month exceeds 0.78\% (October 2025). Unlike Bitcoin, about half of these violations lie below the lower bound, and they cluster in long-dated dip bets, 3.2\% of whose bet-hours fall outside the bounds. That is where the no-jump assumption matters, because a fast fall can gap through a level. Against the jump-robust bound \eqref{eq:jump}, 54 bet-hours (0.09\%) remain below, all of them in October and November 2025.
+
+\textit{The models disagree in both directions.} Outside the model band lie 13.3\% of bet-hours, against 16.4\% for Bitcoin, but only 52\% of them are too high. Long-dated reach bets are again the most overpriced, with 33\% of their 787 bet-hours above every model, while dip bets lean cheap: 15\% of long-dated and 12\% of month dip bet-hours lie below every model. Bets below 2 cents trade at 1.7 times the model value; above 5 cents the market and the models agree to within 4\%. February 2026 stands apart, with 93\% of its violations too high.
+
+\textit{Forecasts.} On 839 resolved bets the market's Brier score is 0.068 and the models score between 0.067 and 0.068, with every difference inside an interval that spans zero. Prices in the middle of the range run slightly high: first prices averaging 27, 42 and 56 cents paid off 23\%, 37\% and 53\% of the time.
+
+\textit{A trading lead.} Trading against the model band earns 4.7 cents per \$1 bet [1.6, 8.4] over 625 trades, and the estimate is positive in each of the eight months. It is the only one of the six coin-and-rule tests in this paper whose interval excludes zero. The other two Ethereum rules earn $-2.4$ cents [$-13.7$, 7.5] when prices leave the bounds (71 trades) and 0.4 cents [$-2.2$, 3.0] when they leave the reflection formula (775 trades). Across six tests at the 95\% level, one interval excluding zero by chance alone has a probability of about one in four. The steady sign across months argues against chance, but the test trades at the hourly price, pays an estimated half-spread and ignores order-book depth, and Ethereum bets trade less than Bitcoin bets, with a median of 6 orders an hour against 8. The result is a lead for later months to confirm, not a finding.
+
 \section{Limitations}\label{sec:limits}
-The lower bound assumes that prices do not jump across the level, a material risk for Bitcoin; the upper bound does not require this assumption. Transaction costs are estimates; in particular, the option-hedging cost is a flat cent, and the hedge also requires a dynamic forward trade at the touch. Day bets have only an upper bound. The models are calibrated to option prices rather than to bet prices, so the band reflects the option market's view of risk. The sample covers one asset over eight months in which its price mostly fell, the April data end on 28 April, and day bets appear only in March and April. The six later months were added after the February results were known, although nothing was tuned on either.
+The main lower bound assumes that prices do not jump across the level. The jump-robust bound removes that assumption, but it is weaker and needs an option expiry inside the bet's window; the upper bound requires no such assumption. Transaction costs are estimates; in particular, the option-hedging cost is a flat cent, and the hedge also requires a dynamic forward trade at the touch. Day bets have only an upper bound. The models are calibrated to option prices rather than to bet prices, so the band reflects the option market's view of risk. The sample covers two coins over eight months in which both mostly fell, the April data end on 28 April, and day bets appear only in March and April. The six later months were added after the February results were known, although nothing was tuned on either.
 
 \section{Conclusion}\label{sec:conclusion}
-Measured against a textbook formula, Bitcoin prediction markets appear substantially mispriced. Measured against what the options market rules out, they almost never are. Measured against three calibrated models, roughly one bet-hour in six is mispriced, usually but not always too high. That conclusion rests on trusting those models, its direction changed in one month of eight, and no trading rule converts it into a reliable profit. How wrong the crowd appears depends chiefly on what the analyst is willing to assume. Future work should extend the test to other assets, and incorporate jump-robust lower bounds.
+Measured against a textbook formula, Bitcoin and Ethereum prediction markets appear substantially mispriced. Measured against what the options market rules out, they almost never are, and for Bitcoin this holds even when prices may jump. Measured against three calibrated models, roughly one bet-hour in six on Bitcoin and one in seven on Ethereum is mispriced: on Bitcoin usually too high, on Ethereum in both directions. That conclusion rests on trusting those models, its direction changed from month to month, and only one of six trading rules, on Ethereum, earned a profit whose interval excludes zero. How wrong the crowd appears depends chiefly on what the analyst is willing to assume. Future work should test the Ethereum trading lead on later months and tighten the jump-robust bound for bets that end between option expiries.
 
 \section*{Data Availability}
-An interactive dashboard with every bet-hour is available at \url{https://how-wrong-is-the-crowd.vercel.app}. Code is available from the author on request.
+An interactive dashboard with every bet-hour is available at \url{https://how-wrong-is-the-crowd.vercel.app}. Code and data processing are available at \url{https://github.com/krissa05/how-wrong-is-the-crowd}.
 
 \begin{thebibliography}{00}
 \bibitem{wz04} J. Wolfers and E. Zitzewitz, ``Prediction markets,'' \textit{J. Econ. Perspect.}, vol. 18, no. 2, pp. 107--126, 2004.
@@ -275,6 +294,8 @@ An interactive dashboard with every bet-hour is available at \url{https://how-wr
 \bibitem{kunsch89} H. R. K\"unsch, ``The jackknife and the bootstrap for general stationary observations,'' \textit{Ann. Statist.}, vol. 17, no. 3, pp. 1217--1241, 1989.
 \bibitem{brier50} G. W. Brier, ``Verification of forecasts expressed in terms of probability,'' \textit{Mon. Weather Rev.}, vol. 78, no. 1, pp. 1--3, 1950.
 \bibitem{sw10} E. Snowberg and J. Wolfers, ``Explaining the favorite--long shot bias: Is it risk-love or misperceptions?'' \textit{J. Polit. Econ.}, vol. 118, no. 4, pp. 723--746, 2010.
+\bibitem{portnaya26} V. Portnaya, ``Do prediction markets match option prices? Bitcoin threshold evidence from Binance and Polymarket,'' arXiv:2606.19517, 2026.
+\bibitem{fmrs26} M. Fabi, R. Marf\`e, V. Ruffo, and L. Sch\"onleber, ``Are decentralized prediction markets efficient? Evidence from Bitcoin options,'' presented at Financial Cryptography and Data Security Workshops, 2026.
 \bibitem{bl78} D. T. Breeden and R. H. Litzenberger, ``Prices of state-contingent claims implicit in option prices,'' \textit{J. Bus.}, vol. 51, no. 4, pp. 621--651, 1978.
 \bibitem{gatheral04} J. Gatheral, ``A parsimonious arbitrage-free implied volatility parameterization with application to the valuation of volatility derivatives,'' presented at Global Derivatives \& Risk Management, Madrid, Spain, 2004.
 \bibitem{gj14} J. Gatheral and A. Jacquier, ``Arbitrage-free SVI volatility surfaces,'' \textit{Quant. Finance}, vol. 14, no. 1, pp. 59--71, 2014.
