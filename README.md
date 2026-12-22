@@ -178,7 +178,7 @@ python src/export_web.py                  # JSON for the live web dashboard (web
 python paper/figures.py                   # paper figures; then build paper/paper.tex with pdflatex
 ```
 
-Downloads can be stopped and restarted. Only the rows for the chosen coin are kept.
+Downloads can be stopped and restarted. Each Polymarket day keeps the rows for both coins, so it is downloaded once. Days after April 2026 come from a newer copy of the dataset that asks for a free Hugging Face login first (`hf auth login`).
 
 ## Layout
 
